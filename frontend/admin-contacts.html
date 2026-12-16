@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrar Contactos y Redes - Taller Leuges</title>
+    <!-- Vinculamos el diseño externo -->
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Asegura que la fila y todas sus celdas compartan el mismo borde inferior completo */
+        .card table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .card table tr {
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .card table td,
+        .card table th {
+            border-bottom: 1px solid #e0e0e0;
+            vertical-align: middle;
+        }
+
+        td.action-cell {
+            display: table-cell;
+        }
+
+        .action-buttons {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+        }
+
+        .action-buttons button {
+            white-space: nowrap;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Gestión de Contactos</h1>
+        <p>Administración - Taller Leuges</p>
+    </header>
+
+    <nav>
+        <a href="dashboard.html">Panel de Control</a>
+        <a href="contact.html">Página Pública de Contactos</a>
+    </nav>
+
+    <div class="container">
+
+        <!-- Formulario para Agregar / Actualizar -->
+        <div class="card">
+            <h2 id="formTitle">Agregar Nueva Red Social</h2>
+            <form id="contactForm">
+                <!-- Campo oculto para manejar el ID al editar -->
+                <input type="hidden" id="contactId">
+
+                <label for="platform">Plataforma:</label>
+                <select id="platform" required>
+                    <option value="whatsapp">WhatsApp</option>
+                    <option value="facebook">Facebook</option>
+                    <option value="instagram">Instagram</option>
+                    <option value="tiktok">TikTok</option>
+                </select>
+
+                <label for="label" id="labelTitle">Nombre visible:</label>
+                <input type="text" id="label" placeholder="Ej. WhatsApp Taller" required>
+
+                <label for="urlInput" id="urlLabel">Número de contacto:</label>
+                <input type="text" id="urlInput" placeholder="Ej. 25255050" required>
+
+                <div class="form-actions">
+                    <button type="submit" id="submitBtn">Guardar Contacto</button>
+                    <button type="button" id="cancelBtn" class="btn-cancel" style="display: none;">Cancelar</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Tabla de Contactos Existentes -->
+        <div class="card">
+            <h2>Redes Registradas</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Plataforma</th>
+                        <th>Etiqueta</th>
+                        <th>Enlace</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="contactsTableBody">
+                    <tr>
+                        <td colspan="4" style="text-align: center;">Cargando contactos...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- PIE DE PÁGINA -->
+    <footer>
+        <p>&copy; 2026 Taller Leuges - Todos los derechos reservados</p>
+    </footer>
+
+    <!-- Script de Gestión CRUD con Autocompletado -->
+    <script>
+        // 0. VALIDAR SESIÓN: Si no ha iniciado sesión, expulsar al login
+        if (localStorage.getItem('userLoggedIn') !== 'true') {
+            alert('Acceso no autorizado. Por favor inicia sesión.');
+            window.location.href = 'login.html';
+        }
+
+        const API_URL = 'http://localhost:4000/api/contacts';
+        const contactForm = document.getElementById('contactForm');
+        const platformSelect = document.getElementById('platform');
+        const urlInput = document.getElementById('urlInput');
+        const urlLabel = document.getElementById('urlLabel');
+        const labelInput = document.getElementById('label');
+        const labelTitle = document.getElementById('labelTitle');
+        const contactIdInput = document.getElementById('contactId');
+        const formTitle = document.getElementById('formTitle');
+        const submitBtn = document.getElementById('submitBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+
+        // Mostrar u ocultar el botón Cancelar según si hay texto escrito o se está editando
+        function toggleCancelButton() {
+            const hasText = labelInput.value.trim().length > 0 || urlInput.value.trim().length > 0;
+            const isEditing = contactIdInput.value.trim().length > 0;
+            cancelBtn.style.display = (hasText || isEditing) ? 'inline-block' : 'none';
+        }
+
+        labelInput.addEventListener('input', toggleCancelButton);
+        urlInput.addEventListener('input', toggleCancelButton);
+
+        cancelBtn.addEventListener('click', () => {
+            resetForm();
+        });
+
+        platformSelect.addEventListener('change', () => {
+            const plataforma = platformSelect.value;
+            if (plataforma === 'whatsapp') {
+                labelTitle.textContent = 'Nombre visible:';
+                labelInput.placeholder = 'Ej. WhatsApp Taller';
+                urlLabel.textContent = 'Número de WhatsApp:';
+                urlInput.placeholder = 'Ej. 25255050';
+            } else if (plataforma === 'instagram') {
+                labelTitle.textContent = 'Nombre visible:';
+                labelInput.placeholder = 'Ej. Instagram Oficial';
+                urlLabel.textContent = 'Usuario de Instagram:';
+                urlInput.placeholder = 'Ej. tallereuges';
+            } else if (plataforma === 'facebook') {
+                labelTitle.textContent = 'Nombre visible:';
+                labelInput.placeholder = 'Ej. Página de Facebook';
+                urlLabel.textContent = 'Usuario o Página de Facebook:';
+                urlInput.placeholder = 'Ej. tallereuges';
+            } else if (plataforma === 'tiktok') {
+                labelTitle.textContent = 'Nombre visible:';
+                labelInput.placeholder = 'Ej. TikTok del Taller';
+                urlLabel.textContent = 'Usuario de TikTok:';
+                urlInput.placeholder = 'Ej. tallereuges';
+            }
+        });
+
+        async function loadContacts() {
+            try {
+                const response = await fetch(API_URL);
+                const contacts = await response.json();
+                const tbody = document.getElementById('contactsTableBody');
+                tbody.innerHTML = '';
+
+                if (contacts.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">No hay redes registradas.</td></tr>';
+                    return;
+                }
+
+                contacts.forEach(c => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${c.platform.toUpperCase()}</strong></td>
+                        <td>${c.label}</td>
+                        <td><a href="${c.url}" target="_blank">${c.url}</a></td>
+                        <td class="action-cell">
+                            <div class="action-buttons">
+                                <button onclick="editContact(${c.id}, '${c.platform}', '${c.label}', '${c.url}')" style="background: #f39c12; color: white; padding: 0.4rem 0.6rem; font-size: 0.85rem;">Editar</button>
+                                <button onclick="deleteContact(${c.id})" style="background: #e74c3c; color: white; padding: 0.4rem 0.6rem; font-size: 0.85rem;">Eliminar</button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error('Error al cargar contactos:', err);
+            }
+        }
+
+        contactForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const id = contactIdInput.value;
+            const platform = platformSelect.value;
+            const label = labelInput.value;
+            let valInput = urlInput.value.trim();
+
+            if (!valInput.startsWith('http')) {
+                if (platform === 'whatsapp') {
+                    valInput = `https://wa.me/${valInput.replace(/[\s+]/g, '')}`;
+                } else if (platform === 'instagram') {
+                    const userClean = valInput.replace('@', '');
+                    valInput = `https://instagram.com/${userClean}`;
+                } else if (platform === 'facebook') {
+                    const userClean = valInput.replace('@', '');
+                    valInput = `https://facebook.com/${userClean}`;
+                } else if (platform === 'tiktok') {
+                    const userClean = valInput.replace('@', '');
+                    valInput = `https://tiktok.com/@${userClean}`;
+                }
+            }
+
+            const url = valInput;
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id, platform, label, url })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    alert('¡Operación realizada con éxito!');
+                    resetForm();
+                    loadContacts();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (err) {
+                console.error('Error de red:', err);
+                alert('No se pudo conectar con el servidor.');
+            }
+        });
+
+        window.editContact = function (id, platform, label, url) {
+            contactIdInput.value = id;
+            platformSelect.value = platform;
+            labelInput.value = label;
+
+            if (platform === 'whatsapp') {
+                urlLabel.textContent = 'Número de WhatsApp:';
+                if (url.includes('wa.me/')) urlInput.value = url.split('wa.me/')[1];
+                else urlInput.value = url;
+            } else if (platform === 'instagram') {
+                urlLabel.textContent = 'Usuario de Instagram:';
+                if (url.includes('instagram.com/')) urlInput.value = url.split('instagram.com/')[1].replace('/', '');
+                else urlInput.value = url;
+            } else if (platform === 'facebook') {
+                urlLabel.textContent = 'Usuario o Página de Facebook:';
+                if (url.includes('facebook.com/')) urlInput.value = url.split('facebook.com/')[1].replace('/', '');
+                else urlInput.value = url;
+            } else if (platform === 'tiktok') {
+                urlLabel.textContent = 'Usuario de TikTok:';
+                if (url.includes('tiktok.com/')) urlInput.value = url.split('tiktok.com/@')[1]?.replace('/', '') || url;
+                else urlInput.value = url;
+            }
+
+            formTitle.textContent = 'Editar Red Social';
+            submitBtn.textContent = 'Actualizar Contacto';
+            submitBtn.style.background = '#f39c12';
+            toggleCancelButton();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.deleteContact = async function (id) {
+            if (!confirm('¿Estás seguro de eliminar este contacto?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+                if (response.ok) {
+                    alert('¡Contacto eliminado con éxito!');
+                    loadContacts();
+                } else {
+                    alert('No se pudo eliminar el contacto.');
+                }
+            } catch (err) {
+                console.error('Error de red:', err);
+            }
+        };
+
+        function resetForm() {
+            contactForm.reset();
+            contactIdInput.value = '';
+            formTitle.textContent = 'Agregar Nueva Red Social';
+            submitBtn.textContent = 'Guardar Contacto';
+            submitBtn.style.background = '#27ae60';
+            labelTitle.textContent = 'Nombre visible:';
+            labelInput.placeholder = 'Ej. WhatsApp Taller';
+            urlLabel.textContent = 'Número de contacto:';
+            urlInput.placeholder = 'Ej. 25255050';
+            toggleCancelButton();
+        }
+
+        document.addEventListener('DOMContentLoaded', loadContacts);
+    </script>
+
+</body>
+
+</html>

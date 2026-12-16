@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Órdenes y Reparaciones - Taller Leuges</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .card {
+            box-sizing: border-box;
+            overflow-x: auto;
+        }
+
+        .card table {
+            width: 100%;
+            border-collapse: collapse;
+            box-sizing: border-box;
+        }
+
+        .card table tr,
+        .card table td,
+        .card table th {
+            border-bottom: 1px solid #e0e0e0;
+            vertical-align: middle;
+        }
+
+        td.action-cell {
+            display: table-cell;
+        }
+
+        .action-buttons {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+        }
+
+        .action-buttons button {
+            white-space: nowrap;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 1rem;
+        }
+
+        .btn-cancel {
+            background: #7f8c8d;
+            color: #fff;
+            border: none;
+            padding: 0.7rem 1.2rem;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-cancel:hover {
+            background: #6c7a7d;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Órdenes en Taller</h1>
+        <p>Administración - Taller Leuges</p>
+    </header>
+
+    <nav>
+        <a href="dashboard.html">Panel de Control</a>
+    </nav>
+
+    <div class="container">
+        <!-- Formulario para Registrar Nuevo Trabajo Entrante -->
+        <div class="card">
+            <h2 id="formTitle">Registrar Nueva Órden</h2>
+            <form id="orderForm">
+                <input type="hidden" id="orderId">
+
+                <label for="client_name">Nombre del cliente</label>
+                <input type="text" id="client_name" placeholder="Ej. Juan Pérez" required>
+
+                <label for="phone">Teléfono de contacto</label>
+                <input type="tel" id="phone" placeholder="Ej. 55554433"
+                    oninput="this.value = this.value.replace(/[^0-9+\s-]/g, '')">
+
+                <label for="device">Aparato</label>
+                <input type="text" id="device" placeholder="Ej. Bocina Sony, TV LG" required>
+
+                <label for="received_date">Fecha de ingreso</label>
+                <input type="date" id="received_date" required>
+
+                <label for="description">Descripción de la falla</label>
+                <textarea id="description" placeholder="Ej. No enciende o no emite sonido al conectar"
+                    required></textarea>
+
+                <label for="status">Estado inicial</label>
+                <select id="status">
+                    <option value="Pendiente">Pendiente</option>
+                    <option value="En Proceso">En Proceso</option>
+                    <option value="Terminado">Terminado</option>
+                    <option value="Entregado">Entregado</option>
+                    <option value="Cancelado">Cancelado</option>
+                </select>
+
+                <label for="estimated_cost">Costo estimado</label>
+                <input type="text" id="estimated_cost" placeholder="Ej. 150.00"
+                    oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
+
+                <label for="notes">Notas internas (opcional)</label>
+                <textarea id="notes" placeholder="Ej. Revisar fuente de poder y repuestos necesarios"></textarea>
+
+                <div class="form-actions">
+                    <button type="submit" id="submitBtn">Guardar Orden</button>
+                    <button type="button" id="cancelBtn" class="btn-cancel" onclick="resetForm()"
+                        style="display:none;">Cancelar</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Tabla de Órdenes con Filtros y Ordenamiento -->
+        <div class="card">
+            <h2>Listado de Trabajos en Taller</h2>
+
+            <!-- Controles de Filtrado y Ordenamiento -->
+            <div style="margin-top: 1.5rem;">
+                <span class="filter-label">Filtrar por estado:</span>
+                <div class="filter-tabs" id="filterTabs">
+                    <button class="filter-btn active" data-filter="Todos">Todas</button>
+                    <button class="filter-btn" data-filter="Pendiente">Pendientes</button>
+                    <button class="filter-btn" data-filter="En Proceso">En Proceso</button>
+                    <button class="filter-btn" data-filter="Terminado">Terminadas</button>
+                    <button class="filter-btn" data-filter="Entregado">Entregadas</button>
+                    <button class="filter-btn" data-filter="Cancelado">Canceladas</button>
+                </div>
+            </div>
+
+            <div class="controls-bar" style="margin-top: 1rem;">
+                <div>
+                    <label style="font-size: 0.9rem; font-weight: bold; margin-right: 5px;">Ordenar por fecha:</label>
+                    <select id="sortOrder" style="width: auto; padding: 0.4rem;">
+                        <option value="desc">Más recientes primero</option>
+                        <option value="asc">Más antiguas primero</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 14%;">Fecha</th>
+                            <th style="width: 20%;">Cliente / Teléfono</th>
+                            <th style="width: 26%;">Aparato, Falla y Notas</th>
+                            <th style="width: 12%;">Costo</th>
+                            <th style="width: 16%;">Estado</th>
+                            <th style="width: 12%;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orderTableBody">
+                        <!-- Dinámico con JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Taller Leuges - Todos los derechos reservados</p>
+    </footer>
+
+    <script>
+        if (localStorage.getItem('userLoggedIn') !== 'true') {
+            alert('Acceso no autorizado.');
+            window.location.href = 'login.html';
+        }
+
+        const API_URL = 'http://localhost:4000/api/orders';
+        const orderForm = document.getElementById('orderForm');
+        const orderTableBody = document.getElementById('orderTableBody');
+        const sortOrderSelect = document.getElementById('sortOrder');
+
+        const orderIdInput = document.getElementById('orderId');
+        const clientNameInput = document.getElementById('client_name');
+        const phoneInput = document.getElementById('phone');
+        const deviceInput = document.getElementById('device');
+        const receivedDateInput = document.getElementById('received_date');
+        const descriptionInput = document.getElementById('description');
+        const statusInput = document.getElementById('status');
+        const estimatedCostInput = document.getElementById('estimated_cost');
+        const notesInput = document.getElementById('notes');
+        const submitBtn = document.getElementById('submitBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+
+        let allOrders = [];
+        let currentFilter = 'Todos';
+
+        receivedDateInput.valueAsDate = new Date();
+
+        function toggleCancelButton() {
+            const hasText =
+                clientNameInput.value.trim().length > 0 ||
+                phoneInput.value.trim().length > 0 ||
+                deviceInput.value.trim().length > 0 ||
+                descriptionInput.value.trim().length > 0 ||
+                estimatedCostInput.value.trim().length > 0 ||
+                notesInput.value.trim().length > 0;
+            const isEditing = orderIdInput.value.trim().length > 0;
+
+            cancelBtn.style.display = (hasText || isEditing) ? 'inline-block' : 'none';
+        }
+
+        clientNameInput.addEventListener('input', toggleCancelButton);
+        phoneInput.addEventListener('input', toggleCancelButton);
+        deviceInput.addEventListener('input', toggleCancelButton);
+        descriptionInput.addEventListener('input', toggleCancelButton);
+        estimatedCostInput.addEventListener('input', toggleCancelButton);
+        notesInput.addEventListener('input', toggleCancelButton);
+
+        async function loadOrders() {
+            try {
+                const res = await fetch(API_URL);
+                allOrders = await res.json();
+                renderOrders();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function renderOrders() {
+            orderTableBody.innerHTML = '';
+
+            let filtered = allOrders.filter(ord => {
+                if (currentFilter === 'Todos') return true;
+                return ord.status === currentFilter;
+            });
+
+            const sortDir = sortOrderSelect.value;
+            filtered.sort((a, b) => {
+                const dateA = new Date(a.received_date);
+                const dateB = new Date(b.received_date);
+                return sortDir === 'asc' ? dateA - dateB : dateB - dateA;
+            });
+
+            if (filtered.length === 0) {
+                orderTableBody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 2rem; color: #666;">No hay órdenes registradas con este filtro.</td></tr>';
+                return;
+            }
+
+            filtered.forEach(ord => {
+                const row = document.createElement('tr');
+
+                const notesHtml = ord.notes ? `<span class="notes-text">Nota: ${ord.notes}</span>` : '';
+                const costHtml = ord.estimated_cost ? `<span class="price-tag">Q ${parseFloat(ord.estimated_cost).toFixed(2)}</span>` : '<span style="color:#999;">No asignado</span>';
+
+                row.innerHTML = `
+                    <td style="white-space: nowrap;">${ord.received_date.split('T')[0]}</td>
+                    <td><strong>${ord.client_name}</strong><br><small style="color:#666;">${ord.phone || 'Sin teléfono'}</small></td>
+                    <td>
+                        <strong>${ord.device}</strong><br>
+                        <small style="color:#444;">${ord.description}</small>
+                        ${notesHtml}
+                    </td>
+                    <td>${costHtml}</td>
+                    <td>
+                        <select onchange="quickUpdateStatus(${ord.id}, this.value)" style="padding: 0.4rem; font-weight: bold; background: #fff; width: 100%; min-width: 125px;">
+                            <option value="Pendiente" ${ord.status === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
+                            <option value="En Proceso" ${ord.status === 'En Proceso' ? 'selected' : ''}>En Proceso</option>
+                            <option value="Terminado" ${ord.status === 'Terminado' ? 'selected' : ''}>Terminado</option>
+                            <option value="Entregado" ${ord.status === 'Entregado' ? 'selected' : ''}>Entregado</option>
+                            <option value="Cancelado" ${ord.status === 'Cancelado' ? 'selected' : ''}>Cancelado</option>
+                        </select>
+                    </td>
+                    <td class="action-cell">
+                        <div class="action-buttons">
+                            <button onclick='prepareEdit(${JSON.stringify(ord)})' style="background:#f39c12; color:white; border:none; padding:0.4rem 0.6rem; border-radius:4px; cursor:pointer; font-size:0.85rem;">Editar</button>
+                            <button onclick='deleteOrder(${ord.id})' style="background:#e74c3c; color:white; border:none; padding:0.4rem 0.6rem; border-radius:4px; cursor:pointer; font-size:0.85rem;">Eliminar</button>
+                        </div>
+                    </td>
+                `;
+                orderTableBody.appendChild(row);
+            });
+        }
+
+        async function quickUpdateStatus(id, newStatus) {
+            try {
+                const orderToUpdate = allOrders.find(o => o.id === id);
+                if (!orderToUpdate) return;
+
+                const data = {
+                    client_name: orderToUpdate.client_name,
+                    phone: orderToUpdate.phone,
+                    device: orderToUpdate.device,
+                    description: orderToUpdate.description,
+                    status: newStatus,
+                    received_date: orderToUpdate.received_date.split('T')[0],
+                    estimated_cost: orderToUpdate.estimated_cost,
+                    notes: orderToUpdate.notes
+                };
+
+                const res = await fetch(`${API_URL}/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (res.ok) {
+                    orderToUpdate.status = newStatus;
+                    renderOrders();
+                } else {
+                    alert('No se pudo actualizar el estado');
+                    loadOrders();
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                currentFilter = e.target.getAttribute('data-filter');
+                renderOrders();
+            });
+        });
+
+        sortOrderSelect.addEventListener('change', () => {
+            renderOrders();
+        });
+
+        orderForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = orderIdInput.value;
+            const data = {
+                client_name: clientNameInput.value,
+                phone: phoneInput.value,
+                device: deviceInput.value,
+                description: descriptionInput.value,
+                status: statusInput.value,
+                received_date: receivedDateInput.value,
+                estimated_cost: estimatedCostInput.value,
+                notes: notesInput.value
+            };
+
+            const method = id ? 'PUT' : 'POST';
+            const url = id ? `${API_URL}/${id}` : API_URL;
+
+            const res = await fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            if (res.ok) {
+                resetForm();
+                loadOrders();
+            } else {
+                alert('Error al guardar la orden');
+            }
+        });
+
+        function prepareEdit(ord) {
+            orderIdInput.value = ord.id;
+            clientNameInput.value = ord.client_name;
+            phoneInput.value = ord.phone || '';
+            deviceInput.value = ord.device;
+            descriptionInput.value = ord.description;
+            statusInput.value = ord.status;
+            receivedDateInput.value = ord.received_date.split('T')[0];
+            estimatedCostInput.value = ord.estimated_cost || '';
+            notesInput.value = ord.notes || '';
+
+            document.getElementById('formTitle').textContent = 'Editar Orden #' + ord.id;
+            submitBtn.textContent = 'Actualizar Orden';
+            submitBtn.style.background = '#f39c12';
+            toggleCancelButton();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetForm() {
+            orderForm.reset();
+            orderIdInput.value = '';
+            receivedDateInput.valueAsDate = new Date();
+            document.getElementById('formTitle').textContent = 'Registrar Nueva Reparación / Aparato';
+            submitBtn.textContent = 'Guardar Orden';
+            submitBtn.style.background = '';
+            toggleCancelButton();
+        }
+
+        async function deleteOrder(id) {
+            if (confirm('¿Estás seguro de eliminar esta orden de trabajo?')) {
+                const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+                if (res.ok) loadOrders();
+            }
+        }
+
+        loadOrders();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Catálogo - Taller Leuges</title>
+    <!-- Única línea de diseño externa -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- BANNER SUPERIOR -->
+    <header>
+        <h1>Gestión de Productos</h1>
+        <p>Administración - Taller Leuges</p>
+    </header>
+
+    <!-- BARRA DE NAVEGACIÓN FIJA (STICKY) -->
+    <nav>
+        <a href="dashboard.html">Panel de Control</a>
+        <a href="catalog.html">Catálogo de Productos</a>
+    </nav>
+
+    <div class="container">
+
+        <!-- Formulario para agregar / editar producto -->
+        <div class="card">
+            <h2 id="formTitle">Agregar Nuevo Producto</h2>
+
+            <form id="productForm">
+                <input type="hidden" id="productId">
+
+                <label for="name">Nombre del producto</label>
+                <input type="text" id="name" placeholder="Ej. Barra LED Color Blanco y Amarillo" required>
+
+                <label for="code">Código del producto</label>
+                <input type="text" id="code" placeholder="Ej. u25-4d2" required>
+
+                <label for="description">Descripción del producto</label>
+                <textarea id="description" class="form-textarea"
+                    placeholder="Ej. Barra LED auxiliar de alta potencia con doble iluminación" required></textarea>
+
+                <label for="price">Precio (en Quetzales)</label>
+                <!-- Campo de precio limpio (solo números y punto) -->
+                <input type="text" id="price" placeholder="Ej. 435.00"
+                    oninput="this.value = this.value.replace(/[^0-9.]/g, '')" required>
+
+                <label for="note">Especificación del precio</label>
+                <!-- Campo de nota o especificación del precio -->
+                <input type="text" id="note" placeholder="Ej. Precio ya instalado / el par">
+
+                <label for="imageFile">Imagen del producto</label>
+                <input type="file" id="imageFile" accept="image/*">
+
+                <div class="form-buttons">
+                    <button type="submit" id="submitBtn">Guardar Producto</button>
+                    <button type="button" id="cancelBtn" class="btn-cancel" onclick="resetForm()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Tabla de productos actuales -->
+        <div class="card">
+            <h2>Inventario Actual</h2>
+            <p class="notes-text">Total de productos: <strong id="totalProductsCount">0</strong></p>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Imagen</th>
+                            <th>Código</th>
+                            <th>Nombre / Descripción</th>
+                            <th>Precio</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productTableBody">
+                        <!-- Se llenará con JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- PIE DE PÁGINA -->
+    <footer>
+        <p>&copy; 2026 Taller Leuges - Todos los derechos reservados</p>
+    </footer>
+
+    <script>
+        // 0. VALIDAR SESIÓN: Si no ha iniciado sesión, expulsar al login
+        if (localStorage.getItem('userLoggedIn') !== 'true') {
+            alert('Acceso no autorizado. Por favor inicia sesión.');
+            window.location.href = 'login.html';
+        }
+
+        const API_URL = 'http://localhost:4000/api/products';
+        const productForm = document.getElementById('productForm');
+        const productTableBody = document.getElementById('productTableBody');
+        const totalProductsCount = document.getElementById('totalProductsCount');
+        const formTitle = document.getElementById('formTitle');
+        const submitBtn = document.getElementById('submitBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const productIdInput = document.getElementById('productId');
+        const nameInput = document.getElementById('name');
+        const codeInput = document.getElementById('code');
+        const descriptionInput = document.getElementById('description');
+        const priceInput = document.getElementById('price');
+        const noteInput = document.getElementById('note');
+        const imageInput = document.getElementById('imageFile');
+
+        let productsCache = [];
+        let editingHasImage = false;
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function updateTotalCount() {
+            totalProductsCount.textContent = productsCache.length;
+        }
+
+        function isDuplicateCode(codeValue, currentId = '') {
+            const normalized = codeValue.trim().toLowerCase();
+            if (!normalized) return false;
+
+            return productsCache.some(item => {
+                const itemCode = String(item.code ?? '').trim().toLowerCase();
+                const sameId = currentId && String(item.id) === String(currentId);
+                return !sameId && itemCode === normalized;
+            });
+        }
+
+        function validateCodeValidity(showBubble = false) {
+            const codeValue = codeInput.value.trim();
+            const currentId = productIdInput.value.trim();
+
+            if (codeValue && isDuplicateCode(codeValue, currentId)) {
+                codeInput.setCustomValidity('Este código ya existe');
+                if (showBubble) {
+                    codeInput.reportValidity();
+                }
+                return false;
+            }
+
+            codeInput.setCustomValidity('');
+            return true;
+        }
+
+        function validateImageValidity(showBubble = false) {
+            const hasFile = Boolean(imageInput.files && imageInput.files[0]);
+            const isEditing = Boolean(productIdInput.value.trim());
+
+            if (hasFile || (isEditing && editingHasImage)) {
+                imageInput.setCustomValidity('');
+                return true;
+            }
+
+            imageInput.setCustomValidity('Completa este campo');
+            if (showBubble) {
+                imageInput.reportValidity();
+            }
+            return false;
+        }
+
+        // Mostrar u ocultar el botón Cancelar si hay texto escrito, imagen seleccionada o edición activa
+        function toggleCancelButton() {
+            const hasContent =
+                nameInput.value.trim().length > 0 ||
+                codeInput.value.trim().length > 0 ||
+                descriptionInput.value.trim().length > 0 ||
+                priceInput.value.trim().length > 0 ||
+                noteInput.value.trim().length > 0 ||
+                (imageInput.files && imageInput.files.length > 0);
+            const isEditing = productIdInput.value.trim().length > 0;
+
+            cancelBtn.style.display = (hasContent || isEditing) ? 'inline-block' : 'none';
+        }
+
+        nameInput.addEventListener('input', toggleCancelButton);
+        codeInput.addEventListener('input', () => {
+            validateCodeValidity(false);
+            toggleCancelButton();
+        });
+        descriptionInput.addEventListener('input', toggleCancelButton);
+        priceInput.addEventListener('input', toggleCancelButton);
+        noteInput.addEventListener('input', toggleCancelButton);
+        imageInput.addEventListener('change', () => {
+            validateImageValidity(false);
+            toggleCancelButton();
+        });
+
+        // 1. Cargar productos en la tabla apuntando a la nueva carpeta uploads
+        async function loadProducts() {
+            try {
+                const response = await fetch(API_URL);
+                const products = await response.json();
+                productsCache = Array.isArray(products) ? products : [];
+                updateTotalCount();
+
+                productTableBody.innerHTML = '';
+                if (productsCache.length === 0) {
+                    productTableBody.innerHTML = '<tr><td colspan="5">No hay productos registrados.</td></tr>';
+                    return;
+                }
+
+                productsCache.forEach(product => {
+                    const imageName = product.image ? product.image : 'default.jpg';
+                    const priceText = product.note
+                        ? `Q ${escapeHtml(product.price)} (${escapeHtml(product.note)})`
+                        : `Q ${escapeHtml(product.price)}`;
+                    const shortDesc = String(product.description ?? '').substring(0, 50);
+
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>
+                            <img src="images/uploads/${encodeURIComponent(imageName)}" alt="${escapeHtml(product.name)}" class="table-img" onerror="this.src='https://via.placeholder.com/50?text=Sin+Img'">
+                        </td>
+                        <td class="nowrap-cell"><span class="product-code-badge">${escapeHtml(product.code || '-')}</span></td>
+                        <td>
+                            <strong>${escapeHtml(product.name)}</strong><br>
+                            <span class="notes-text">${escapeHtml(shortDesc)}${String(product.description ?? '').length > 50 ? '...' : ''}</span>
+                        </td>
+                        <td class="nowrap-cell">${priceText}</td>
+                        <td class="action-cell">
+                            <div class="action-buttons">
+                                <button type="button" class="btn-edit" data-id="${product.id}">Editar</button>
+                                <button type="button" class="btn-delete" data-id="${product.id}">Eliminar</button>
+                            </div>
+                        </td>
+                    `;
+
+                    row.querySelector('.btn-edit').addEventListener('click', () => prepareEdit(product));
+                    row.querySelector('.btn-delete').addEventListener('click', () => deleteProduct(product.id));
+
+                    productTableBody.appendChild(row);
+                });
+
+                if (codeInput.value.trim()) {
+                    validateCodeValidity(false);
+                }
+            } catch (error) {
+                console.error('Error al cargar productos:', error);
+            }
+        }
+
+        // 2. Crear o Actualizar Producto
+        productForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const id = productIdInput.value.trim();
+            const codeValue = codeInput.value.trim();
+
+            if (!validateCodeValidity(true)) {
+                codeInput.focus();
+                return;
+            }
+
+            if (!validateImageValidity(true)) {
+                imageInput.focus();
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('name', nameInput.value.trim());
+            formData.append('code', codeValue);
+            formData.append('description', descriptionInput.value.trim());
+            formData.append('price', priceInput.value.trim());
+            formData.append('note', noteInput.value.trim());
+
+            if (imageInput.files[0]) {
+                formData.append('image', imageInput.files[0]);
+            }
+
+            try {
+                const url = id ? `${API_URL}/${id}` : API_URL;
+                const method = id ? 'PUT' : 'POST';
+                const response = await fetch(url, {
+                    method,
+                    body: formData
+                });
+
+                const data = await response.json().catch(() => ({}));
+
+                if (response.ok) {
+                    alert(id ? '¡Producto actualizado con éxito!' : '¡Producto agregado con éxito!');
+                    resetForm();
+                    loadProducts();
+                } else {
+                    const backendMsg = String(data.message || data.error || '').toLowerCase();
+                    if (response.status === 409 || backendMsg.includes('code') || backendMsg.includes('duplicate') || backendMsg.includes('existe')) {
+                        codeInput.setCustomValidity('Este código ya existe');
+                        codeInput.reportValidity();
+                        codeInput.focus();
+                    } else {
+                        alert(data.message || 'Hubo un error al guardar el producto.');
+                    }
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('No se pudo conectar con el servidor para guardar el producto.');
+            }
+        });
+
+        // 3. Preparar el formulario para Editar
+        function prepareEdit(product) {
+            productIdInput.value = product.id;
+            editingHasImage = Boolean(product.image && product.image !== 'default.jpg');
+            nameInput.value = product.name || '';
+            codeInput.value = product.code || '';
+            descriptionInput.value = product.description || '';
+            priceInput.value = product.price ?? '';
+            noteInput.value = product.note && product.note !== 'null' ? product.note : '';
+            imageInput.value = '';
+
+            formTitle.textContent = 'Editar Producto ID: ' + product.id;
+            submitBtn.textContent = 'Actualizar Producto';
+            submitBtn.style.display = 'inline-block';
+            validateCodeValidity(false);
+            validateImageValidity(false);
+            toggleCancelButton();
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 4. Resetear el formulario
+        function resetForm() {
+            productForm.reset();
+            productIdInput.value = '';
+            editingHasImage = false;
+            codeInput.setCustomValidity('');
+            imageInput.setCustomValidity('');
+            formTitle.textContent = 'Agregar Nuevo Producto';
+            submitBtn.textContent = 'Guardar Producto';
+            toggleCancelButton();
+        }
+
+        // 5. Eliminar producto
+        async function deleteProduct(id) {
+            if (confirm('¿Estás seguro de eliminar este producto del inventario? Su imagen también será borrada.')) {
+                try {
+                    const response = await fetch(`${API_URL}/${id}`, {
+                        method: 'DELETE'
+                    });
+
+                    if (response.ok) {
+                        alert('Producto e imagen eliminados con éxito');
+                        if (String(productIdInput.value) === String(id)) {
+                            resetForm();
+                        }
+                        loadProducts();
+                    } else {
+                        alert('No se pudo eliminar el producto');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                }
+            }
+        }
+
+        toggleCancelButton();
+        loadProducts();
+    </script>
+</body>
+
+</html>

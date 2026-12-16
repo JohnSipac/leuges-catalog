@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trabajos Realizados - Taller Electrónico Leuges</title>
+    <!-- Vinculamos nuestra hoja de estilos global -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- BANNER SUPERIOR -->
+    <header class="compact-header">
+        <div class="header-brand">
+            <img src="images/ui/leuges-logo.jpeg" alt="Logo Taller Leuges" class="brand-logo"
+                onerror="this.style.display='none'">
+            <div class="header-text">
+                <h1>Taller Leuges</h1>
+                <p>Galería de Proyectos y Reparaciones</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- MENÚ DE NAVEGACIÓN -->
+    <nav>
+        <a href="dashboard.html" id="adminPanelBtn" style="display: none;">Panel de Control</a>
+        <!-- Enlaces de administración separados con IDs únicos -->
+        <a href="admin-works.html" id="adminWorksBtn" style="display: none;">Gestión de Trabajos</a>
+        <a href="catalog.html">Catálogo de Productos</a>
+        <a href="contact.html">Contáctanos</a>
+    </nav>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="container">
+        <div class="section-header" style="text-align: center; margin-bottom: 2rem;">
+            <h2>Nuestros Trabajos Recientes</h2>
+            <p>Conoce algunas de las reparaciones y proyectos que hemos realizado recientemente.</p>
+        </div>
+
+        <div id="portfolioGrid" class="portfolio-grid">
+            <p style="text-align: center; grid-column: 1 / -1; color: #666;">Cargando trabajos desde el servidor...</p>
+        </div>
+    </div>
+
+    <!-- PIE DE PÁGINA -->
+    <footer>
+        <p>&copy; 2026 Taller Leuges - Todos los derechos reservados</p>
+    </footer>
+
+    <!-- JAVASCRIPT PARA CONSUMIR LA API Y RENDERIZAR LA GALERÍA -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const isLoggedAsAdmin = localStorage.getItem('userLoggedIn');
+
+            if (isLoggedAsAdmin === 'true') {
+                // Mostramos ambos botones de administración si el usuario ha iniciado sesión
+                const adminPanelBtn = document.getElementById('adminPanelBtn');
+                const adminWorksBtn = document.getElementById('adminWorksBtn');
+
+                if (adminPanelBtn) adminPanelBtn.style.display = 'inline';
+                if (adminWorksBtn) adminWorksBtn.style.display = 'inline';
+            }
+
+            // 2. Petición a la API backend para cargar los trabajos
+            fetch('http://localhost:4000/api/works')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Error al conectar con el servidor');
+                    }
+                    return response.json();
+                })
+                .then(works => {
+                    portfolioGrid.innerHTML = '';
+
+                    if (works.length === 0) {
+                        portfolioGrid.innerHTML = '<p style="text-align: center; grid-column: 1 / -1;">No hay trabajos disponibles por el momento.</p>';
+                        return;
+                    }
+
+                    works.forEach(work => {
+                        const card = document.createElement('div');
+                        card.className = 'portfolio-card';
+
+                        const imageName = work.image ? work.image : 'default.jpg';
+                        const workTag = work.tag ? work.tag : 'Reparación';
+
+                        card.innerHTML = `
+                            <div class="img-container">
+                                <img src="images/uploads/${imageName}" alt="${work.title}" onerror="this.src='https://via.placeholder.com/300x200?text=Sin+Imagen'">
+                            </div>
+                            <div class="portfolio-content">
+                                <div class="badge-tag">
+                                    <span>${workTag}</span>
+                                </div>
+                                <h3 class="portfolio-title">${work.title}</h3>
+                                <p class="portfolio-description">${work.description}</p>
+                            </div>
+                        `;
+
+                        portfolioGrid.appendChild(card);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    portfolioGrid.innerHTML = '<p style="text-align: center; grid-column: 1 / -1; color: red;">No se pudo conectar con el servidor backend. Asegúrate de que esté encendido.</p>';
+                });
+        });
+    </script>
+
+</body>
+
+</html>

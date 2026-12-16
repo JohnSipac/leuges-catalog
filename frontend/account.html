@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Cuenta - Taller Leuges</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Cuentas y Seguridad</h1>
+        <p>Administración - Taller Leuges</p>
+    </header>
+
+    <nav>
+        <a href="dashboard.html">Panel de Control</a>
+    </nav>
+
+    <div class="container">
+
+        <!-- 1. Resumen de la Cuenta y Sesión -->
+        <div class="card">
+            <h2>Información de la Cuenta Actual</h2>
+            <p style="color: #666; font-size: 0.95rem;">Detalles de la sesión activa en el panel administrativo:</p>
+
+            <div class="account-summary">
+                <div class="summary-box">
+                    <span class="summary-label">Usuario</span>
+                    <span class="summary-value" id="displayUserName">Administrador</span>
+                </div>
+                <div class="summary-box">
+                    <span class="summary-label">Correo Electrónico</span>
+                    <span class="summary-value" id="displayUserEmail">No especificado en sesión</span>
+                </div>
+                <div class="summary-box">
+                    <span class="summary-label">Rol del Sistema</span>
+                    <span class="summary-value" id="displayUserRole">Administrador</span>
+                </div>
+                <div class="summary-box">
+                    <span class="summary-label">Estado de Sesión</span>
+                    <span class="summary-value"><span class="status-pill">Activa</span></span>
+                </div>
+            </div>
+
+            <div class="form-actions" style="margin-top: 1.5rem;">
+                <button type="button" class="btn-delete" onclick="logoutSession()">Cerrar Sesión Actual</button>
+            </div>
+        </div>
+
+        <!-- 2. Cuentas Registradas -->
+        <div class="card">
+            <h2>Cuentas Registradas</h2>
+            <p style="color: #666; font-size: 0.92rem;">Administradores con acceso al panel del taller.</p>
+            <div id="usersAlert" class="account-alert"></div>
+
+            <div class="form-actions" style="margin-bottom: 1rem;">
+                <button type="button" class="btn-edit" onclick="loadRegisteredUsers()">Actualizar Lista</button>
+                <a href="register.html" class="btn-secondary-link">+ Nueva Cuenta de Administrador</a>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Correo Electrónico</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: #666;">Cargando cuentas...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 3. Editar Datos de Perfil -->
+        <div class="card">
+            <h2>Cambiar Datos de la Cuenta Actual</h2>
+            <div id="profileAlert" class="account-alert"></div>
+
+            <form id="profileForm">
+                <div class="form-grid">
+                    <div class="input-field-group">
+                        <label for="profileName">Nombre completo:</label>
+                        <input type="text" id="profileName" placeholder="Ej. Juan Pérez" required>
+                    </div>
+                    <div class="input-field-group">
+                        <label for="profileEmail">Correo electrónico:</label>
+                        <input type="email" id="profileEmail" placeholder="Ej. admin@taller.com" required>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" id="saveProfileBtn">Guardar Cambios de Perfil</button>
+                    <button type="button" class="btn-cancel" style="display: inline-block;"
+                        onclick="loadAccountData()">Restablecer</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 4. Cambiar Contraseña -->
+        <div class="card">
+            <h2>Cambiar Contraseña de la Cuenta Actual</h2>
+            <div id="passwordAlert" class="account-alert"></div>
+
+            <form id="passwordForm">
+                <div class="input-field-group">
+                    <label for="currentPassword">Contraseña actual:</label>
+                    <input type="password" id="currentPassword" placeholder="Ingresa tu contraseña actual" required>
+                </div>
+
+                <div class="form-grid">
+                    <div class="input-field-group">
+                        <label for="newPassword">Nueva contraseña:</label>
+                        <input type="password" id="newPassword" placeholder="Mínimo 6 caracteres" minlength="6"
+                            required>
+                    </div>
+                    <div class="input-field-group">
+                        <label for="confirmPassword">Confirmar nueva contraseña:</label>
+                        <input type="password" id="confirmPassword" placeholder="Repite la nueva contraseña"
+                            minlength="6" required>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" id="savePasswordBtn">Actualizar Contraseña</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 5. Cambiar Código de Registro de Administrador -->
+        <div class="card">
+            <h2>Código de Registro de Administrador</h2>
+            <p style="color: #666; font-size: 0.92rem;">Define o actualiza la clave necesaria para crear nuevas cuentas
+                de administrador.</p>
+            <div id="adminCodeAlert" class="account-alert"></div>
+
+            <form id="adminCodeForm">
+                <div class="input-field-group">
+                    <label for="currentAdminCode">Código actual:</label>
+                    <input type="password" id="currentAdminCode" placeholder="Código actual">
+                </div>
+
+                <div class="form-grid">
+                    <div class="input-field-group">
+                        <label for="newAdminCode">Nuevo código de administrador:</label>
+                        <input type="password" id="newAdminCode" placeholder="Mínimo 6 caracteres" minlength="6"
+                            required>
+                    </div>
+                    <div class="input-field-group">
+                        <label for="confirmAdminCode">Confirmar nuevo código:</label>
+                        <input type="password" id="confirmAdminCode" placeholder="Repite el nuevo código" minlength="6"
+                            required>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" id="saveAdminCodeBtn">Actualizar Código</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 6. Seguridad y Control de Sesión -->
+        <div class="card">
+            <h2>Seguridad y Sesión</h2>
+
+            <div class="security-row">
+                <div class="security-info">
+                    <h3>Cerrar sesión en este navegador</h3>
+                    <p>Finaliza el acceso actual y te redirige a la pantalla de inicio de sesión.</p>
+                </div>
+                <button type="button" class="btn-delete" onclick="logoutSession()">Cerrar Sesión</button>
+            </div>
+
+            <div class="security-row">
+                <div class="security-info">
+                    <h3>Limpiar datos guardados de sesión</h3>
+                    <p>Elimina los datos locales almacenados en este equipo y solicita iniciar sesión nuevamente.</p>
+                </div>
+                <button type="button" class="btn-edit" onclick="clearLocalSession()">Limpiar Sesión Local</button>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Taller Leuges - Todos los derechos reservados</p>
+    </footer>
+
+    <script>
+        if (localStorage.getItem('userLoggedIn') !== 'true') {
+            alert('Acceso no autorizado. Por favor inicia sesión.');
+            window.location.href = 'login.html';
+        }
+
+        const AUTH_BASE_URL = 'http://localhost:4000/api/auth';
+
+        const displayUserName = document.getElementById('displayUserName');
+        const displayUserEmail = document.getElementById('displayUserEmail');
+        const displayUserRole = document.getElementById('displayUserRole');
+
+        const usersTableBody = document.getElementById('usersTableBody');
+        const usersAlert = document.getElementById('usersAlert');
+
+        const profileForm = document.getElementById('profileForm');
+        const profileNameInput = document.getElementById('profileName');
+        const profileEmailInput = document.getElementById('profileEmail');
+        const profileAlert = document.getElementById('profileAlert');
+
+        const passwordForm = document.getElementById('passwordForm');
+        const currentPasswordInput = document.getElementById('currentPassword');
+        const newPasswordInput = document.getElementById('newPassword');
+        const confirmPasswordInput = document.getElementById('confirmPassword');
+        const passwordAlert = document.getElementById('passwordAlert');
+
+        const adminCodeForm = document.getElementById('adminCodeForm');
+        const currentAdminCodeInput = document.getElementById('currentAdminCode');
+        const newAdminCodeInput = document.getElementById('newAdminCode');
+        const confirmAdminCodeInput = document.getElementById('confirmAdminCode');
+        const adminCodeAlert = document.getElementById('adminCodeAlert');
+
+        function showAlert(element, message, type) {
+            element.className = `account-alert ${type === 'success' ? 'alert-success' : 'alert-error'}`;
+            element.textContent = message;
+            element.style.display = 'block';
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function loadAccountData() {
+            const savedName = localStorage.getItem('userName') || 'Administrador';
+            const savedEmail = localStorage.getItem('userEmail') || '';
+            const savedRole = localStorage.getItem('userRole') || 'Administrador';
+
+            displayUserName.textContent = savedName;
+            displayUserEmail.textContent = savedEmail || 'No registrado en sesión';
+            displayUserRole.textContent = savedRole;
+
+            profileNameInput.value = savedName === 'Administrador' ? '' : savedName;
+            profileEmailInput.value = savedEmail;
+        }
+
+        async function loadRegisteredUsers() {
+            usersAlert.style.display = 'none';
+            const activeEmail = localStorage.getItem('userEmail') || '';
+
+            try {
+                const response = await fetch(`${AUTH_BASE_URL}/users`);
+                const data = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    usersTableBody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #c0392b;">${escapeHtml(data.message || 'No se pudieron cargar las cuentas.')}</td></tr>`;
+                    return;
+                }
+
+                const users = Array.isArray(data.users) ? data.users : [];
+                if (users.length === 0) {
+                    usersTableBody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #666;">No hay cuentas registradas.</td></tr>';
+                    return;
+                }
+
+                usersTableBody.innerHTML = users.map((u) => {
+                    const isCurrentUser = activeEmail && u.email === activeEmail;
+                    const badgeText = isCurrentUser ? 'Sesión actual' : 'Activa';
+                    const actionCell = isCurrentUser
+                        ? '<span style="color: #666; font-size: 0.85rem;">Cuenta en uso</span>'
+                        : `<button type="button" class="btn-delete" onclick="deleteRegisteredUser(${Number(u.id)}, '${escapeHtml(u.email)}')">Eliminar</button>`;
+
+                    return `
+                        <tr>
+                            <td>${escapeHtml(u.id)}</td>
+                            <td>${escapeHtml(u.name)}</td>
+                            <td>${escapeHtml(u.email)}</td>
+                            <td><span class="status-pill">${badgeText}</span></td>
+                            <td>${actionCell}</td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (error) {
+                usersTableBody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #c0392b;">Error de conexión con el servidor backend.</td></tr>';
+            }
+        }
+
+        async function deleteRegisteredUser(userId, userEmail) {
+            usersAlert.style.display = 'none';
+            if (!confirm(`¿Seguro que deseas eliminar la cuenta ${userEmail}?`)) {
+                return;
+            }
+
+            const requesterEmail = encodeURIComponent(localStorage.getItem('userEmail') || '');
+
+            try {
+                const response = await fetch(`${AUTH_BASE_URL}/users/${userId}?requesterEmail=${requesterEmail}`, {
+                    method: 'DELETE'
+                });
+                const data = await response.json().catch(() => ({}));
+
+                if (response.ok) {
+                    showAlert(usersAlert, data.message || 'Cuenta eliminada correctamente.', 'success');
+                    loadRegisteredUsers();
+                } else {
+                    showAlert(usersAlert, data.message || 'No se pudo eliminar la cuenta.', 'error');
+                }
+            } catch (error) {
+                showAlert(usersAlert, 'No se pudo conectar con el servidor backend.', 'error');
+            }
+        }
+
+        profileForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            profileAlert.style.display = 'none';
+
+            const name = profileNameInput.value.trim();
+            const email = profileEmailInput.value.trim();
+            const currentEmail = localStorage.getItem('userEmail') || email;
+
+            if (!name || !email) {
+                showAlert(profileAlert, 'Completa el nombre y el correo electrónico.', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${AUTH_BASE_URL}/profile`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ currentEmail, name, email })
+                });
+
+                const data = await response.json().catch(() => ({}));
+
+                if (response.ok) {
+                    const updatedName = data.user?.name || name;
+                    const updatedEmail = data.user?.email || email;
+                    localStorage.setItem('userName', updatedName);
+                    localStorage.setItem('userEmail', updatedEmail);
+                    loadAccountData();
+                    loadRegisteredUsers();
+                    showAlert(profileAlert, data.message || 'Perfil actualizado correctamente.', 'success');
+                } else {
+                    showAlert(profileAlert, data.message || 'No se pudo actualizar el perfil en el servidor.', 'error');
+                }
+            } catch (error) {
+                showAlert(profileAlert, 'No se pudo conectar con /api/auth/profile en el servidor backend.', 'error');
+            }
+        });
+
+        passwordForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            passwordAlert.style.display = 'none';
+
+            const currentPassword = currentPasswordInput.value;
+            const newPassword = newPasswordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+
+            if (newPassword.length < 6) {
+                showAlert(passwordAlert, 'La nueva contraseña debe tener al menos 6 caracteres.', 'error');
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                showAlert(passwordAlert, 'La nueva contraseña y su confirmación no coinciden.', 'error');
+                return;
+            }
+
+            if (currentPassword === newPassword) {
+                showAlert(passwordAlert, 'La nueva contraseña debe ser diferente a la actual.', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${AUTH_BASE_URL}/password`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: localStorage.getItem('userEmail') || '',
+                        currentPassword,
+                        newPassword
+                    })
+                });
+
+                const data = await response.json().catch(() => ({}));
+
+                if (response.ok) {
+                    passwordForm.reset();
+                    showAlert(passwordAlert, data.message || 'Contraseña actualizada con éxito.', 'success');
+                } else {
+                    showAlert(passwordAlert, data.message || 'No se pudo actualizar la contraseña.', 'error');
+                }
+            } catch (error) {
+                showAlert(passwordAlert, 'No se pudo conectar con /api/auth/password en el servidor backend.', 'error');
+            }
+        });
+
+        adminCodeForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            adminCodeAlert.style.display = 'none';
+
+            const currentCode = currentAdminCodeInput.value.trim();
+            const newCode = newAdminCodeInput.value.trim();
+            const confirmCode = confirmAdminCodeInput.value.trim();
+
+            if (newCode.length < 6) {
+                showAlert(adminCodeAlert, 'El nuevo código debe tener al menos 6 caracteres.', 'error');
+                return;
+            }
+
+            if (newCode !== confirmCode) {
+                showAlert(adminCodeAlert, 'El nuevo código y su confirmación no coinciden.', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${AUTH_BASE_URL}/admin-code`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ currentCode, newCode })
+                });
+
+                const data = await response.json().catch(() => ({}));
+
+                if (response.ok) {
+                    adminCodeForm.reset();
+                    showAlert(adminCodeAlert, data.message || 'Código de administrador actualizado con éxito.', 'success');
+                } else {
+                    showAlert(adminCodeAlert, data.message || 'No se pudo actualizar el código.', 'error');
+                }
+            } catch (error) {
+                showAlert(adminCodeAlert, 'No se pudo conectar con /api/auth/admin-code en el servidor backend.', 'error');
+            }
+        });
+
+        function logoutSession() {
+            localStorage.removeItem('userLoggedIn');
+            localStorage.removeItem('userName');
+            window.location.href = 'login.html';
+        }
+
+        function clearLocalSession() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+
+        loadAccountData();
+        loadRegisteredUsers();
+    </script>
+</body>
+
+</html>

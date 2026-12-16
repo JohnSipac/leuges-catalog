@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo - Taller Leuges</title>
+    <!-- Vinculamos nuestra hoja de estilos global -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ENCABEZADO -->
+    <header class="compact-header">
+        <div class="header-brand">
+            <img src="images/ui/leuges-logo.jpeg" alt="Logo Taller Leuges" class="brand-logo"
+                onerror="this.style.display='none'">
+            <div class="header-text">
+                <h1>Taller Leuges</h1>
+                <p>Catálogo de Productos</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- BARRA DE NAVEGACIÓN FIJA (STICKY) -->
+    <nav>
+        <!-- Enlace de Panel de Control (Oculto por defecto, aparece solo si eres el admin) -->
+        <a href="dashboard.html" id="adminPanelBtn" style="display: none;">Panel de Control</a>
+        <a href="admin-catalog.html" id="adminCatalogBtn" style="display: none;">Gestión de Productos</a>
+        <a href="works.html">Trabajos Realizados</a>
+        <a href="contact.html">Contáctanos</a>
+    </nav>
+
+    <div class="container">
+        <!-- BUSCADOR POR CÓDIGO O NOMBRE -->
+        <div class="card" style="padding: 1.2rem 1.5rem; margin-bottom: 1.5rem;">
+            <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                <div style="position: relative; flex: 1; min-width: 220px; display: flex; align-items: center;">
+                    <!-- Espacio reservado para el logo/icono de lupa -->
+                    <span id="searchIconSlot" aria-hidden="true"
+                        style="position: absolute; left: 0.85rem; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; pointer-events: none;">
+                        <img src="images/ui/search.png" alt="" style="width: 100%; height: 100%; object-fit: contain;"
+                            onerror="this.style.display='none'">
+                    </span>
+                    <input type="text" id="searchInput" placeholder="Buscar nombre o código del producto..."
+                        aria-label="Buscar producto por código o nombre" style="width: 100%; padding-left: 2.85rem;">
+                </div>
+                <button type="button" id="clearSearchBtn" class="btn-cancel" style="display: none;">Limpiar</button>
+            </div>
+            <p id="searchCounter" style="margin-top: 0.6rem; font-size: 0.88rem; color: #666;"></p>
+        </div>
+
+        <!-- GRILLA DE PRODUCTOS DINÁMICA -->
+        <div id="catalogGrid" class="catalog-grid">
+            <p style="text-align: center; grid-column: 1 / -1; color: #666;">Cargando productos desde el servidor...</p>
+        </div>
+    </div>
+
+    <!-- PIE DE PÁGINA -->
+    <footer>
+        <p>&copy; 2026 Taller Leuges - Todos los derechos reservados</p>
+    </footer>
+
+    <!-- JAVASCRIPT PARA CONSUMIR LA API, BUSCAR Y VALIDAR EL ACCESO -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const catalogGrid = document.getElementById('catalogGrid');
+            const searchInput = document.getElementById('searchInput');
+            const clearSearchBtn = document.getElementById('clearSearchBtn');
+            const searchCounter = document.getElementById('searchCounter');
+
+            let allProducts = [];
+
+            // 1. Verificar si el usuario actual es el administrador logueado para mostrar el enlace del nav
+            const isLoggedAsAdmin = localStorage.getItem('userLoggedIn');
+            if (isLoggedAsAdmin === 'true') {
+                const adminPanelBtn = document.getElementById('adminPanelBtn');
+                const adminCatalogBtn = document.getElementById('adminCatalogBtn');
+
+                if (adminPanelBtn) adminPanelBtn.style.display = 'inline';
+                if (adminCatalogBtn) adminCatalogBtn.style.display = 'inline';
+            }
+
+            function escapeHtml(value) {
+                return String(value ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function normalizeText(value) {
+                return String(value ?? '')
+                    .toLowerCase()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .trim();
+            }
+
+            function renderProducts(productsToShow, queryText = '') {
+                catalogGrid.innerHTML = '';
+
+                if (allProducts.length === 0) {
+                    searchCounter.textContent = '';
+                    catalogGrid.innerHTML = '<p style="text-align: center; grid-column: 1 / -1;">No hay productos disponibles por el momento.</p>';
+                    return;
+                }
+
+                if (queryText) {
+                    searchCounter.textContent = `Mostrando ${productsToShow.length} de ${allProducts.length} productos para "${queryText}"`;
+                } else {
+                    searchCounter.textContent = '';
+                }
+
+                if (productsToShow.length === 0) {
+                    catalogGrid.innerHTML = `<p style="text-align: center; grid-column: 1 / -1; color: #666;">No se encontraron productos con el código o nombre "${escapeHtml(queryText)}".</p>`;
+                    return;
+                }
+
+                productsToShow.forEach(product => {
+                    const card = document.createElement('div');
+                    card.className = 'product-card';
+
+                    const imageName = product.image ? product.image : 'default.jpg';
+                    const codeHtml = product.code
+                        ? `<span style="display: inline-block; font-size: 0.78rem; font-weight: 700; color: #2c3e50; background-color: #eef2f5; padding: 0.2rem 0.5rem; border-radius: 4px; margin-top: 0.4rem; margin-bottom: 0.75rem; letter-spacing: 0.03em;">Cód: ${escapeHtml(product.code)}</span>`
+                        : '';
+                    const noteHtml = product.note
+                        ? `<span class="product-note">${escapeHtml(product.note)}</span>`
+                        : '';
+
+                    card.innerHTML = `
+                        <div class="img-container">
+                            <img src="images/uploads/${encodeURIComponent(imageName)}" alt="${escapeHtml(product.name)}" onerror="this.src='https://via.placeholder.com/300x200?text=Sin+Imagen'">
+                        </div>
+                        <div class="product-info">
+                            <h2 class="product-title">${escapeHtml(product.name)}</h2>
+                            <p class="product-description">${escapeHtml(product.description || '')}</p>
+                            <div>${codeHtml}</div>
+                            <div class="product-footer">
+                                <div class="price-container">
+                                    <span class="product-price">Q ${escapeHtml(product.price)}</span>
+                                    ${noteHtml}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    catalogGrid.appendChild(card);
+                });
+            }
+
+            function filterProducts() {
+                const rawQuery = searchInput.value.trim();
+                const normalizedQuery = normalizeText(rawQuery);
+
+                clearSearchBtn.style.display = rawQuery ? 'inline-block' : 'none';
+
+                if (!normalizedQuery) {
+                    renderProducts(allProducts, '');
+                    return;
+                }
+
+                const filtered = allProducts.filter(product => {
+                    const codeMatch = normalizeText(product.code).includes(normalizedQuery);
+                    const nameMatch = normalizeText(product.name).includes(normalizedQuery);
+                    const descMatch = normalizeText(product.description).includes(normalizedQuery);
+                    return codeMatch || nameMatch || descMatch;
+                });
+
+                renderProducts(filtered, rawQuery);
+            }
+
+            searchInput.addEventListener('input', filterProducts);
+
+            clearSearchBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                filterProducts();
+                searchInput.focus();
+            });
+
+            // 2. Petición a la API backend para cargar los productos
+            fetch('http://localhost:4000/api/products')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Error al conectar con el servidor');
+                    }
+                    return response.json();
+                })
+                .then(products => {
+                    allProducts = Array.isArray(products) ? products : [];
+                    renderProducts(allProducts, '');
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    searchCounter.textContent = '';
+                    catalogGrid.innerHTML = '<p style="text-align: center; grid-column: 1 / -1; color: red;">No se pudo conectar con el servidor backend. Asegúrate de que esté encendido.</p>';
+                });
+        });
+    </script>
+</body>
+
+</html>

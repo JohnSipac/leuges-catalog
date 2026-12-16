@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Control - Taller Leuges</title>
+    <!-- Vinculamos la hoja de estilos global -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- BARRA SUPERIOR -->
+    <header class="dash-header">
+        <div class="header-brand">
+            <img src="images/ui/leuges-logo.jpeg" alt="Logo Taller Leuges" class="brand-logo"
+                onerror="this.style.display='none'">
+            <div class="header-text">
+                <h1>Taller Leuges</h1>
+                <p>Panel de Control</p>
+            </div>
+        </div>
+        <div class="user-info">
+            <span id="welcomeUser">Te damos la bienvenida, Admin</span>
+            <button class="btn-logout" id="btnLogout">Cerrar Sesión</button>
+        </div>
+    </header>
+
+    <!-- CONTENIDO DEL MENÚ PRINCIPAL -->
+    <div class="dash-container">
+        <h2>Panel de Control</h2>
+        <p></p>
+
+        <!-- SECCIÓN 1: HERRAMIENTAS DE ADMINISTRACIÓN DE PÁGINAS PÚBLICAS -->
+        <div class="dashboard-section">
+            <h3 class="section-title">Herramientas de Administración de Páginas Públicas</h3>
+            <div class="menu-grid">
+                <!-- Tarjeta: Gestión de Productos -->
+                <a href="admin-catalog.html" class="menu-card admin-public-card">
+                    <img src="images/ui/icon-catalog.png" alt="Gestión de Productos" class="dash-icon"
+                        onerror="this.style.display='none'">
+                    <h3>Gestión de Productos</h3>
+                    <p>Agregar, editar, cambiar precios o eliminar productos del inventario.</p>
+                </a>
+
+                <!-- Tarjeta: Gestión de Trabajos -->
+                <a href="admin-works.html" class="menu-card admin-public-card">
+                    <img src="images/ui/icon-work.png" alt="Gestión de Trabajos" class="dash-icon"
+                        onerror="this.style.display='none'">
+                    <h3>Gestión de Trabajos</h3>
+                    <p>Agregar, editar, cambiar o eliminar trabajos o proyectos realizados.</p>
+                </a>
+
+                <!-- Tarjeta: Gestión de Contactos -->
+                <a href="admin-contacts.html" class="menu-card admin-public-card">
+                    <img src="images/ui/icon-social-setting.png" alt="Gestión de Contactos" class="dash-icon"
+                        onerror="this.style.display='none'">
+                    <h3>Gestión de Contactos</h3>
+                    <p>Agregar, editar, cambiar o eliminar redes sociales del negocio.</p>
+                </a>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 2: HERRAMIENTAS DE ADMINISTRACIÓN INTERNA DEL NEGOCIO-->
+        <div class="dashboard-section">
+            <h3 class="section-title">Herramientas de Administración Interna del Negocio</h3>
+            <div class="menu-grid">
+
+                <!-- Tarjeta: Gestión de Trabajos en Taller -->
+                <a href="admin-orders.html" class="menu-card admin-card">
+                    <img src="images/ui/icon-order.png" alt="Gestión de Contactos" class="dash-icon"
+                        onerror="this.style.display='none'">
+                    <h3>Órdenes en Taller</h3>
+                    <p>Agregar, editar, cambiar o eliminar órdenes en taller.</p>
+                </a>
+
+                <!-- Tarjeta: Mi Cuenta -->
+
+                <a href="account.html" class="menu-card admin-card">
+                    <img src="images/ui/icon-user.png" alt="Mi Cuenta" class="dash-icon"
+                        onerror="this.style.display='none'">
+                    <h3>Cuentas y Seguridad</h3>
+                    <p>Modificar credenciales de acceso y configuración de seguridad.</p>
+                </a>
+
+            </div>
+        </div>
+
+        <!-- SECCIÓN 2: PÁGINAS Y VISTAS PÚBLICAS -->
+        <div class="dashboard-section">
+            <h3 class="section-title">Páginas Públicas para Clientes</h3>
+            <div class="menu-grid">
+                <!-- Tarjeta: Catálogo de Productos -->
+                <a href="catalog.html" class="menu-card public-card">
+                    <img src="images/ui/icon-store.png" alt="Catálogo de Productos" class="dash-icon"
+                        onerror="this.style.display='none'">
+                    <h3>Catálogo de Productos</h3>
+                    <p>Catálogo de productos disponibles en el inventario.</p>
+                </a>
+
+                <a href="works.html" class="menu-card public-card">
+                    <img src="images/ui/icon-works.png" alt="Contactos" class="dash-icon"
+                        onerror="this.style.display='none'">
+                    <h3>Trabajos Realizados</h3>
+                    <p>Trabajos y proyectos realizados recientemente.</p>
+                </a>
+
+                <!-- Tarjeta: Contactos (Público) -->
+                <a href="contact.html" class="menu-card public-card">
+                    <img src="images/ui/icon-contact.png" alt="Contactos" class="dash-icon"
+                        onerror="this.style.display='none'">
+                    <h3>Contactos</h3>
+                    <p>Números de contacto y redes sociales.</p>
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- PIE DE PÁGINA -->
+    <footer>
+        <p>&copy; 2026 Taller Leuges - Todos los derechos reservados</p>
+    </footer>
+
+    <!-- SCRIPT DE VALIDACIÓN Y CONTROL -->
+    <script>
+        // 1. Verificar si el usuario ha iniciado sesión
+        if (localStorage.getItem('userLoggedIn') !== 'true') {
+            alert('Acceso no autorizado. Por favor inicia sesión.');
+            window.location.href = 'login.html';
+        }
+
+        // 2. Mostrar el nombre del usuario si se guardó al hacer login
+        const savedName = localStorage.getItem('userName');
+        if (savedName) {
+            document.getElementById('welcomeUser').textContent = `Te damos la bienvenida, ${savedName}`;
+        }
+
+        // 3. Lógica para cerrar sesión
+        document.getElementById('btnLogout').addEventListener('click', () => {
+            localStorage.removeItem('userLoggedIn');
+            localStorage.removeItem('userName');
+            window.location.href = 'login.html';
+        });
+    </script>
+</body>
+
+</html>

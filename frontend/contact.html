@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contacto y Redes - Taller Leuges</title>
+    <!-- Vinculamos nuestra hoja de estilos global -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ENCABEZADO -->
+    <header class="compact-header">
+        <div class="header-brand">
+            <img src="images/ui/leuges-logo.jpeg" alt="Logo Taller Leuges" class="brand-logo"
+                onerror="this.style.display='none'">
+            <div class="header-text">
+                <h1>Taller Leuges</h1>
+                <p>Canales de Contacto y Redes Sociales</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- NAVEGACIÓN (Barra fija / Sticky gracias a style.css) -->
+    <nav>
+        <a href="dashboard.html" id="adminPanelBtn" style="display: none;">Panel de Control</a>
+        <a href="admin-contacts.html" id="adminContactBtn" style="display: none;">Gestión de Contactos</a>
+        <a href="catalog.html">Catálogo de Productos</a>
+        <a href="works.html">Trabajos Realizados</a>
+    </nav>
+
+    <div class="container">
+
+        <!-- SECCIÓN REDES SOCIALES Y CONTACTO -->
+        <section class="social-section">
+            <h2>Síguenos y Contáctanos</h2>
+            <p>Conéctate con nosotros en nuestras redes para cotizaciones y consultas rápidas:</p>
+
+            <!-- Contenedor dinámico para redes -->
+            <div class="social-buttons" id="socialButtonsContainer">
+                <p>Cargando redes sociales...</p>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- PIE DE PÁGINA -->
+    <footer>
+        <p>&copy; 2026 Taller Leuges - Todos los derechos reservados</p>
+    </footer>
+
+    <!-- SCRIPT PARA CARGAR DATOS Y VALIDAR ADMIN -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 0. Validar si el usuario es administrador para mostrar el botón del panel
+            const isLoggedAsAdmin = localStorage.getItem('userLoggedIn');
+            if (isLoggedAsAdmin === 'true') {
+                const adminPanelBtn = document.getElementById('adminPanelBtn');
+                const adminContactBtn = document.getElementById('adminContactBtn');
+
+                if (adminPanelBtn) adminPanelBtn.style.display = 'inline';
+                if (adminContactBtn) adminContactBtn.style.display = 'inline';
+
+            }
+
+            // 1. Cargar Redes Sociales Dinámicamente con Logos desde la carpeta ui
+            fetch('http://localhost:4000/api/contacts')
+                .then(res => res.json())
+                .then(contacts => {
+                    const socialContainer = document.getElementById('socialButtonsContainer');
+                    socialContainer.innerHTML = '';
+
+                    if (contacts.length === 0) {
+                        socialContainer.innerHTML = '<p>No hay redes configuradas.</p>';
+                        return;
+                    }
+
+                    contacts.forEach(c => {
+                        const a = document.createElement('a');
+                        a.href = c.url;
+                        a.target = '_blank';
+                        a.className = `btn-social btn-${c.platform}`;
+
+                        // Determinar el archivo de imagen local apuntando a images/ui/
+                        const plataforma = c.platform.toLowerCase();
+                        let imgFileName = 'default.png';
+
+                        if (plataforma.includes('whatsapp')) {
+                            imgFileName = 'whatsapp.png';
+                        } else if (plataforma.includes('facebook')) {
+                            imgFileName = 'facebook.png';
+                        } else if (plataforma.includes('instagram')) {
+                            imgFileName = 'instagram.png';
+                        } else if (plataforma.includes('tiktok')) {
+                            imgFileName = 'tiktok.png';
+                        }
+
+                        // Inyectar la imagen desde la carpeta ui y el texto del botón
+                        a.innerHTML = `
+                            <img src="images/ui/${imgFileName}" alt="${c.platform}" style="width: 24px; height: 24px; vertical-align: middle; margin-right: 8px;" onerror="this.style.display='none'">
+                            <span>${c.label}</span>
+                        `;
+
+                        socialContainer.appendChild(a);
+                    });
+                })
+                .catch(err => {
+                    console.error('Error cargando contactos:', err);
+                    document.getElementById('socialButtonsContainer').innerHTML = '<p style="color: red;">No se pudieron cargar los canales de contacto.</p>';
+                });
+        });
+    </script>
+
+</body>
+
+</html>
