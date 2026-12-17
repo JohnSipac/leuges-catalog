@@ -110,6 +110,8 @@
         <p>&copy; 2026 Taller Leuges - Todos los derechos reservados</p>
     </footer>
 
+    <script src="config.js"></script>
+
     <!-- Script de Gestión CRUD con Autocompletado -->
     <script>
         // 0. VALIDAR SESIÓN: Si no ha iniciado sesión, expulsar al login
@@ -118,7 +120,7 @@
             window.location.href = 'login.html';
         }
 
-        const API_URL = 'http://localhost:4000/api/contacts';
+        const API_URL = `${window.API_BASE_URL}/api/contacts`;
         const contactForm = document.getElementById('contactForm');
         const platformSelect = document.getElementById('platform');
         const urlInput = document.getElementById('urlInput');

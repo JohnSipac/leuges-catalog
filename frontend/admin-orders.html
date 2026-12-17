@@ -171,13 +171,15 @@
         <p>&copy; 2026 Taller Leuges - Todos los derechos reservados</p>
     </footer>
 
+    <script src="config.js"></script>
+
     <script>
         if (localStorage.getItem('userLoggedIn') !== 'true') {
             alert('Acceso no autorizado.');
             window.location.href = 'login.html';
         }
 
-        const API_URL = 'http://localhost:4000/api/orders';
+        const API_URL = '${window.API_BASE_URL}/api/orders';
         const orderForm = document.getElementById('orderForm');
         const orderTableBody = document.getElementById('orderTableBody');
         const sortOrderSelect = document.getElementById('sortOrder');

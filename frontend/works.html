@@ -49,6 +49,8 @@
         <p>&copy; 2026 Taller Leuges - Todos los derechos reservados</p>
     </footer>
 
+    <script src="config.js"></script>
+
     <!-- JAVASCRIPT PARA CONSUMIR LA API Y RENDERIZAR LA GALERÍA -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -64,7 +66,7 @@
             }
 
             // 2. Petición a la API backend para cargar los trabajos
-            fetch('http://localhost:4000/api/works')
+            fetch('${window.API_BASE_URL}/api/works')
                 .then(response => {
                     if (!response.ok) {
                         throw new Error('Error al conectar con el servidor');

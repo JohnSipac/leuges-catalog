@@ -51,6 +51,8 @@
         <p>&copy; 2026 Taller Leuges - Todos los derechos reservados</p>
     </footer>
 
+    <script src="config.js"></script>
+
     <!-- SCRIPT PARA CARGAR DATOS Y VALIDAR ADMIN -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -66,7 +68,7 @@
             }
 
             // 1. Cargar Redes Sociales Dinámicamente con Logos desde la carpeta ui
-            fetch('http://localhost:4000/api/contacts')
+            fetch('${window.API_BASE_URL}/api/contacts')
                 .then(res => res.json())
                 .then(contacts => {
                     const socialContainer = document.getElementById('socialButtonsContainer');

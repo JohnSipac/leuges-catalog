@@ -79,6 +79,8 @@
         <p>&copy; 2026 Taller Leuges - Todos los derechos reservados</p>
     </footer>
 
+    <script src="config.js"></script>
+
     <script>
         // 0. VALIDAR SESIÓN: Si no ha iniciado sesión, expulsar al login
         if (localStorage.getItem('userLoggedIn') !== 'true') {
@@ -86,7 +88,7 @@
             window.location.href = 'login.html';
         }
 
-        const API_URL = 'http://localhost:4000/api/works';
+        const API_URL = '${window.API_BASE_URL}/api/works';
         const workForm = document.getElementById('workForm');
         const workTableBody = document.getElementById('workTableBody');
         const formTitle = document.getElementById('formTitle');
