@@ -184,7 +184,9 @@
             });
 
             // 2. Petición a la API backend para cargar los productos
-            fetch('${window.API_BASE_URL}/api/products')
+            const apiBaseUrl = (window.API_BASE_URL || 'https://leuges-catalog-production.up.railway.app').replace(/\/+$/, '');
+
+            fetch(`${apiBaseUrl}/api/products`)
                 .then(response => {
                     if (!response.ok) {
                         throw new Error('Error al conectar con el servidor');

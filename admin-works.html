@@ -88,7 +88,8 @@
             window.location.href = 'login.html';
         }
 
-        const API_URL = '${window.API_BASE_URL}/api/works';
+        const apiBaseUrl = (window.API_BASE_URL || 'https://leuges-catalog-production.up.railway.app').replace(/\/+$/, '');
+        const API_URL = `${apiBaseUrl}/api/works`;
         const workForm = document.getElementById('workForm');
         const workTableBody = document.getElementById('workTableBody');
         const formTitle = document.getElementById('formTitle');

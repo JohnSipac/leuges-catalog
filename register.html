@@ -80,7 +80,8 @@
             const admin_code = document.getElementById('admin_code').value.trim();
 
             try {
-                const response = await fetch('${window.API_BASE_URL}/api/auth/register', {
+                const apiBaseUrl = (window.API_BASE_URL || 'https://leuges-catalog-production.up.railway.app').replace(/\/+$/, '');
+                const response = await fetch(`${apiBaseUrl}/api/auth/register`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'

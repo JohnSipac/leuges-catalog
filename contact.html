@@ -68,7 +68,8 @@
             }
 
             // 1. Cargar Redes Sociales Dinámicamente con Logos desde la carpeta ui
-            fetch('${window.API_BASE_URL}/api/contacts')
+            const apiBaseUrl = (window.API_BASE_URL || 'https://leuges-catalog-production.up.railway.app').replace(/\/+$/, '');
+            fetch(`${apiBaseUrl}/api/contacts`)
                 .then(res => res.json())
                 .then(contacts => {
                     const socialContainer = document.getElementById('socialButtonsContainer');

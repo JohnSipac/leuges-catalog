@@ -202,7 +202,8 @@
             window.location.href = 'login.html';
         }
 
-        const AUTH_BASE_URL = '${window.API_BASE_URL}/api/auth';
+        const apiBaseUrl = (window.API_BASE_URL || 'https://leuges-catalog-production.up.railway.app').replace(/\/+$/, '');
+        const AUTH_BASE_URL = `${apiBaseUrl}/api/auth`;
 
         const displayUserName = document.getElementById('displayUserName');
         const displayUserEmail = document.getElementById('displayUserEmail');
@@ -338,8 +339,8 @@
             try {
                 const response = await fetch(`${AUTH_BASE_URL}/profile`, {
                     method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ currentEmail, name, email })
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({currentEmail, name, email})
                 });
 
                 const data = await response.json().catch(() => ({}));
@@ -386,7 +387,7 @@
             try {
                 const response = await fetch(`${AUTH_BASE_URL}/password`, {
                     method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({
                         email: localStorage.getItem('userEmail') || '',
                         currentPassword,
@@ -428,8 +429,8 @@
             try {
                 const response = await fetch(`${AUTH_BASE_URL}/admin-code`, {
                     method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ currentCode, newCode })
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({currentCode, newCode})
                 });
 
                 const data = await response.json().catch(() => ({}));
