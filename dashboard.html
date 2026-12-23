@@ -7,6 +7,57 @@
     <title>Panel de Control - Taller Leuges</title>
     <!-- Vinculamos la hoja de estilos global -->
     <link rel="stylesheet" href="style.css">
+    <style>
+        @media screen and (max-width: 768px) {
+            .dash-header {
+                flex-direction: column;
+                align-items: center;
+                gap: 0.9rem;
+                padding: 1.15rem 1rem;
+            }
+
+            .dash-header .header-brand {
+                flex-direction: row;
+                align-items: center;
+                justify-content: center;
+                flex-wrap: nowrap;
+                gap: 0.85rem;
+                width: 100%;
+            }
+
+            .dash-header .brand-logo {
+                height: 76px;
+                width: auto;
+            }
+
+            .dash-header .header-text {
+                text-align: left;
+            }
+
+            .dash-header .header-text h1 {
+                font-size: 1.45rem;
+                line-height: 1.15;
+            }
+
+            .dash-header .header-text p {
+                font-size: 0.92rem;
+                margin-top: 0.15rem;
+            }
+
+            .dash-header .user-info {
+                flex-direction: column;
+                align-items: center;
+                gap: 0.55rem;
+                width: 100%;
+                text-align: center;
+            }
+
+            .dash-header .btn-logout {
+                white-space: nowrap;
+                width: auto;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -18,7 +69,7 @@
                 onerror="this.style.display='none'">
             <div class="header-text">
                 <h1>Taller Leuges</h1>
-                <p>Panel de Control</p>
+                <p>Administración</p>
             </div>
         </div>
         <div class="user-info">
@@ -32,9 +83,9 @@
         <h2>Panel de Control</h2>
         <p></p>
 
-        <!-- SECCIÓN 1: HERRAMIENTAS DE ADMINISTRACIÓN DE PÁGINAS PÚBLICAS -->
+        <!-- SECCIÓN 1: ADMINISTRACIÓN DE PÁGINAS PÚBLICAS -->
         <div class="dashboard-section">
-            <h3 class="section-title">Herramientas de Administración de Páginas Públicas</h3>
+            <h3 class="section-title">Administración de Páginas Públicas</h3>
             <div class="menu-grid">
                 <!-- Tarjeta: Gestión de Productos -->
                 <a href="admin-catalog.html" class="menu-card admin-public-card">
@@ -62,9 +113,9 @@
             </div>
         </div>
 
-        <!-- SECCIÓN 2: HERRAMIENTAS DE ADMINISTRACIÓN INTERNA DEL NEGOCIO-->
+        <!-- SECCIÓN 2: ADMINISTRACIÓN INTERNA DEL NEGOCIO-->
         <div class="dashboard-section">
-            <h3 class="section-title">Herramientas de Administración Interna del Negocio</h3>
+            <h3 class="section-title">Administración Interna del Negocio</h3>
             <div class="menu-grid">
 
                 <!-- Tarjeta: Gestión de Trabajos en Taller -->

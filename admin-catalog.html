@@ -32,26 +32,26 @@
             <form id="productForm">
                 <input type="hidden" id="productId">
 
-                <label for="name">Nombre del producto</label>
+                <label for="name">Nombre del producto:</label>
                 <input type="text" id="name" placeholder="Ej. Barra LED Color Blanco y Amarillo" required>
 
-                <label for="code">Código del producto</label>
+                <label for="code">Código del producto:</label>
                 <input type="text" id="code" placeholder="Ej. u25-4d2" required>
 
-                <label for="description">Descripción del producto</label>
+                <label for="description">Descripción del producto:</label>
                 <textarea id="description" class="form-textarea"
                     placeholder="Ej. Barra LED auxiliar de alta potencia con doble iluminación" required></textarea>
 
-                <label for="price">Precio (en Quetzales)</label>
+                <label for="price">Precio (en Quetzales):</label>
                 <!-- Campo de precio limpio (solo números y punto) -->
                 <input type="text" id="price" placeholder="Ej. 435.00"
                     oninput="this.value = this.value.replace(/[^0-9.]/g, '')" required>
 
-                <label for="note">Especificación del precio</label>
+                <label for="note">Especificación del precio (opcional):</label>
                 <!-- Campo de nota o especificación del precio -->
                 <input type="text" id="note" placeholder="Ej. Precio ya instalado / el par">
 
-                <label for="imageFile">Imagen del producto</label>
+                <label for="imageFile">Imagen del producto:</label>
                 <input type="file" id="imageFile" accept="image/*">
 
                 <div class="form-buttons">
@@ -98,7 +98,8 @@
             window.location.href = 'login.html';
         }
 
-        const API_URL = `${window.API_BASE_URL}/api/products`;
+        const apiBaseUrl = (window.API_BASE_URL || 'https://leuges-catalog-production.up.railway.app').replace(/\/+$/, '');
+        const API_URL = `${apiBaseUrl}/api/products`;
         const productForm = document.getElementById('productForm');
         const productTableBody = document.getElementById('productTableBody');
         const totalProductsCount = document.getElementById('totalProductsCount');
@@ -112,6 +113,7 @@
         const priceInput = document.getElementById('price');
         const noteInput = document.getElementById('note');
         const imageInput = document.getElementById('imageFile');
+        const defaultSubmitBg = submitBtn.style.background || '';
 
         let productsCache = [];
         let editingHasImage = false;
@@ -172,7 +174,6 @@
             return false;
         }
 
-        // Mostrar u ocultar el botón Cancelar si hay texto escrito, imagen seleccionada o edición activa
         function toggleCancelButton() {
             const hasContent =
                 nameInput.value.trim().length > 0 ||
@@ -322,8 +323,9 @@
             noteInput.value = product.note && product.note !== 'null' ? product.note : '';
             imageInput.value = '';
 
-            formTitle.textContent = 'Editar Producto ID: ' + product.id;
+            formTitle.textContent = 'Editar Producto';
             submitBtn.textContent = 'Actualizar Producto';
+            submitBtn.style.background = '#f39c12';
             submitBtn.style.display = 'inline-block';
             validateCodeValidity(false);
             validateImageValidity(false);
@@ -341,6 +343,7 @@
             imageInput.setCustomValidity('');
             formTitle.textContent = 'Agregar Nuevo Producto';
             submitBtn.textContent = 'Guardar Producto';
+            submitBtn.style.background = defaultSubmitBg;
             toggleCancelButton();
         }
 

@@ -24,7 +24,7 @@
         <!-- 1. Resumen de la Cuenta y Sesión -->
         <div class="card">
             <h2>Información de la Cuenta Actual</h2>
-            <p style="color: #666; font-size: 0.95rem;">Detalles de la sesión activa en el panel administrativo:</p>
+            <p class="card-subtitle">Detalles de la sesión activa en el panel administrativo:</p>
 
             <div class="account-summary">
                 <div class="summary-box">
@@ -45,7 +45,7 @@
                 </div>
             </div>
 
-            <div class="form-actions" style="margin-top: 1.5rem;">
+            <div class="form-buttons logout-actions">
                 <button type="button" class="btn-delete" onclick="logoutSession()">Cerrar Sesión Actual</button>
             </div>
         </div>
@@ -53,11 +53,10 @@
         <!-- 2. Cuentas Registradas -->
         <div class="card">
             <h2>Cuentas Registradas</h2>
-            <p style="color: #666; font-size: 0.92rem;">Administradores con acceso al panel del taller.</p>
+            <p class="card-subtitle-sm">Administradores con acceso al panel del taller.</p>
             <div id="usersAlert" class="account-alert"></div>
 
-            <div class="form-actions" style="margin-bottom: 1rem;">
-                <button type="button" class="btn-edit" onclick="loadRegisteredUsers()">Actualizar Lista</button>
+            <div class="form-buttons users-toolbar">
                 <a href="register.html" class="btn-secondary-link">+ Nueva Cuenta de Administrador</a>
             </div>
 
@@ -65,7 +64,6 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>ID</th>
                             <th>Nombre</th>
                             <th>Correo Electrónico</th>
                             <th>Estado</th>
@@ -74,7 +72,7 @@
                     </thead>
                     <tbody id="usersTableBody">
                         <tr>
-                            <td colspan="5" style="text-align: center; color: #666;">Cargando cuentas...</td>
+                            <td colspan="4" class="table-status-muted">Cargando cuentas...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -88,19 +86,19 @@
 
             <form id="profileForm">
                 <div class="form-grid">
-                    <div class="input-field-group">
+                    <div class="input-group">
                         <label for="profileName">Nombre completo:</label>
                         <input type="text" id="profileName" placeholder="Ej. Juan Pérez" required>
                     </div>
-                    <div class="input-field-group">
+                    <div class="input-group">
                         <label for="profileEmail">Correo electrónico:</label>
                         <input type="email" id="profileEmail" placeholder="Ej. admin@taller.com" required>
                     </div>
                 </div>
 
-                <div class="form-actions">
-                    <button type="submit" id="saveProfileBtn">Guardar Cambios de Perfil</button>
-                    <button type="button" class="btn-cancel" style="display: inline-block;"
+                <div class="form-buttons">
+                    <button type="submit" id="saveProfileBtn" disabled>Guardar Cambios de Perfil</button>
+                    <button type="button" class="btn-cancel btn-cancel-inline"
                         onclick="loadAccountData()">Restablecer</button>
                 </div>
             </form>
@@ -112,26 +110,28 @@
             <div id="passwordAlert" class="account-alert"></div>
 
             <form id="passwordForm">
-                <div class="input-field-group">
+                <div class="input-group">
                     <label for="currentPassword">Contraseña actual:</label>
                     <input type="password" id="currentPassword" placeholder="Ingresa tu contraseña actual" required>
                 </div>
 
                 <div class="form-grid">
-                    <div class="input-field-group">
+                    <div class="input-group">
                         <label for="newPassword">Nueva contraseña:</label>
                         <input type="password" id="newPassword" placeholder="Mínimo 6 caracteres" minlength="6"
                             required>
                     </div>
-                    <div class="input-field-group">
+                    <div class="input-group">
                         <label for="confirmPassword">Confirmar nueva contraseña:</label>
                         <input type="password" id="confirmPassword" placeholder="Repite la nueva contraseña"
                             minlength="6" required>
                     </div>
                 </div>
 
-                <div class="form-actions">
+                <div class="form-buttons">
                     <button type="submit" id="savePasswordBtn">Actualizar Contraseña</button>
+                    <button type="button" id="cancelPasswordBtn" class="btn-cancel"
+                        style="display: none;">Cancelar</button>
                 </div>
             </form>
         </div>
@@ -139,31 +139,33 @@
         <!-- 5. Cambiar Código de Registro de Administrador -->
         <div class="card">
             <h2>Código de Registro de Administrador</h2>
-            <p style="color: #666; font-size: 0.92rem;">Define o actualiza la clave necesaria para crear nuevas cuentas
+            <p class="card-subtitle-sm">Define o actualiza la clave necesaria para crear nuevas cuentas
                 de administrador.</p>
             <div id="adminCodeAlert" class="account-alert"></div>
 
             <form id="adminCodeForm">
-                <div class="input-field-group">
+                <div class="input-group">
                     <label for="currentAdminCode">Código actual:</label>
                     <input type="password" id="currentAdminCode" placeholder="Código actual">
                 </div>
 
                 <div class="form-grid">
-                    <div class="input-field-group">
+                    <div class="input-group">
                         <label for="newAdminCode">Nuevo código de administrador:</label>
                         <input type="password" id="newAdminCode" placeholder="Mínimo 6 caracteres" minlength="6"
                             required>
                     </div>
-                    <div class="input-field-group">
+                    <div class="input-group">
                         <label for="confirmAdminCode">Confirmar nuevo código:</label>
                         <input type="password" id="confirmAdminCode" placeholder="Repite el nuevo código" minlength="6"
                             required>
                     </div>
                 </div>
 
-                <div class="form-actions">
+                <div class="form-buttons">
                     <button type="submit" id="saveAdminCodeBtn">Actualizar Código</button>
+                    <button type="button" id="cancelAdminCodeBtn" class="btn-cancel"
+                        style="display: none;">Cancelar</button>
                 </div>
             </form>
         </div>
@@ -215,19 +217,25 @@
         const profileForm = document.getElementById('profileForm');
         const profileNameInput = document.getElementById('profileName');
         const profileEmailInput = document.getElementById('profileEmail');
+        const saveProfileBtn = document.getElementById('saveProfileBtn');
         const profileAlert = document.getElementById('profileAlert');
 
         const passwordForm = document.getElementById('passwordForm');
         const currentPasswordInput = document.getElementById('currentPassword');
         const newPasswordInput = document.getElementById('newPassword');
         const confirmPasswordInput = document.getElementById('confirmPassword');
+        const cancelPasswordBtn = document.getElementById('cancelPasswordBtn');
         const passwordAlert = document.getElementById('passwordAlert');
 
         const adminCodeForm = document.getElementById('adminCodeForm');
         const currentAdminCodeInput = document.getElementById('currentAdminCode');
         const newAdminCodeInput = document.getElementById('newAdminCode');
         const confirmAdminCodeInput = document.getElementById('confirmAdminCode');
+        const cancelAdminCodeBtn = document.getElementById('cancelAdminCodeBtn');
         const adminCodeAlert = document.getElementById('adminCodeAlert');
+
+        let initialProfileName = '';
+        let initialProfileEmail = '';
 
         function showAlert(element, message, type) {
             element.className = `account-alert ${type === 'success' ? 'alert-success' : 'alert-error'}`;
@@ -244,6 +252,35 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function updateProfileSubmitState() {
+            const nameVal = profileNameInput.value.trim();
+            const emailVal = profileEmailInput.value.trim();
+            const hasBothFields = nameVal.length > 0 && emailVal.length > 0;
+            const hasChanged = nameVal !== initialProfileName || emailVal !== initialProfileEmail;
+            saveProfileBtn.disabled = !(hasBothFields && hasChanged);
+        }
+
+        function setupCancelOnInput(inputs, cancelBtn, alertEl) {
+            const toggle = () => {
+                const hasText = inputs.some((input) => input.value.trim().length > 0);
+                cancelBtn.style.display = hasText ? 'inline-flex' : 'none';
+            };
+
+            inputs.forEach((input) => {
+                input.addEventListener('input', toggle);
+            });
+
+            cancelBtn.addEventListener('click', () => {
+                inputs.forEach((input) => {
+                    input.value = '';
+                });
+                if (alertEl) {
+                    alertEl.style.display = 'none';
+                }
+                cancelBtn.style.display = 'none';
+            });
+        }
+
         function loadAccountData() {
             const savedName = localStorage.getItem('userName') || 'Administrador';
             const savedEmail = localStorage.getItem('userEmail') || '';
@@ -253,8 +290,12 @@
             displayUserEmail.textContent = savedEmail || 'No registrado en sesión';
             displayUserRole.textContent = savedRole;
 
-            profileNameInput.value = savedName === 'Administrador' ? '' : savedName;
-            profileEmailInput.value = savedEmail;
+            initialProfileName = savedName === 'Administrador' ? '' : savedName;
+            initialProfileEmail = savedEmail;
+
+            profileNameInput.value = initialProfileName;
+            profileEmailInput.value = initialProfileEmail;
+            updateProfileSubmitState();
         }
 
         async function loadRegisteredUsers() {
@@ -266,13 +307,13 @@
                 const data = await response.json().catch(() => ({}));
 
                 if (!response.ok) {
-                    usersTableBody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #c0392b;">${escapeHtml(data.message || 'No se pudieron cargar las cuentas.')}</td></tr>`;
+                    usersTableBody.innerHTML = `<tr><td colspan="4" class="table-status-error">${escapeHtml(data.message || 'No se pudieron cargar las cuentas.')}</td></tr>`;
                     return;
                 }
 
                 const users = Array.isArray(data.users) ? data.users : [];
                 if (users.length === 0) {
-                    usersTableBody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #666;">No hay cuentas registradas.</td></tr>';
+                    usersTableBody.innerHTML = '<tr><td colspan="4" class="table-status-muted">No hay cuentas registradas.</td></tr>';
                     return;
                 }
 
@@ -280,12 +321,11 @@
                     const isCurrentUser = activeEmail && u.email === activeEmail;
                     const badgeText = isCurrentUser ? 'Sesión actual' : 'Activa';
                     const actionCell = isCurrentUser
-                        ? '<span style="color: #666; font-size: 0.85rem;">Cuenta en uso</span>'
-                        : `<button type="button" class="btn-delete" onclick="deleteRegisteredUser(${Number(u.id)}, '${escapeHtml(u.email)}')">Eliminar</button>`;
+                        ? '<span class="account-in-use-label">Cuenta en uso</span>'
+                        : `<button type="button" class="btn-delete btn-delete-user" data-id="${Number(u.id)}" data-email="${escapeHtml(u.email)}">Eliminar</button>`;
 
                     return `
                         <tr>
-                            <td>${escapeHtml(u.id)}</td>
                             <td>${escapeHtml(u.name)}</td>
                             <td>${escapeHtml(u.email)}</td>
                             <td><span class="status-pill">${badgeText}</span></td>
@@ -293,8 +333,14 @@
                         </tr>
                     `;
                 }).join('');
+
+                usersTableBody.querySelectorAll('.btn-delete-user').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        deleteRegisteredUser(Number(btn.dataset.id), btn.dataset.email || '');
+                    });
+                });
             } catch (error) {
-                usersTableBody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #c0392b;">Error de conexión con el servidor backend.</td></tr>';
+                usersTableBody.innerHTML = '<tr><td colspan="4" class="table-status-error">Error de conexión con el servidor backend.</td></tr>';
             }
         }
 
@@ -322,6 +368,21 @@
                 showAlert(usersAlert, 'No se pudo conectar con el servidor backend.', 'error');
             }
         }
+
+        profileNameInput.addEventListener('input', updateProfileSubmitState);
+        profileEmailInput.addEventListener('input', updateProfileSubmitState);
+
+        setupCancelOnInput(
+            [currentPasswordInput, newPasswordInput, confirmPasswordInput],
+            cancelPasswordBtn,
+            passwordAlert
+        );
+
+        setupCancelOnInput(
+            [currentAdminCodeInput, newAdminCodeInput, confirmAdminCodeInput],
+            cancelAdminCodeBtn,
+            adminCodeAlert
+        );
 
         profileForm.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -399,6 +460,7 @@
 
                 if (response.ok) {
                     passwordForm.reset();
+                    cancelPasswordBtn.style.display = 'none';
                     showAlert(passwordAlert, data.message || 'Contraseña actualizada con éxito.', 'success');
                 } else {
                     showAlert(passwordAlert, data.message || 'No se pudo actualizar la contraseña.', 'error');
@@ -437,6 +499,7 @@
 
                 if (response.ok) {
                     adminCodeForm.reset();
+                    cancelAdminCodeBtn.style.display = 'none';
                     showAlert(adminCodeAlert, data.message || 'Código de administrador actualizado con éxito.', 'success');
                 } else {
                     showAlert(adminCodeAlert, data.message || 'No se pudo actualizar el código.', 'error');

@@ -31,26 +31,25 @@
             <form id="workForm">
                 <input type="hidden" id="workId">
 
-                <label for="title">Título del trabajo</label>
+                <label for="title">Título del trabajo:</label>
                 <input type="text" id="title" placeholder="Ej. Reparación de Tarjeta Inverter" required>
 
-                <label for="description">Descripción del trabajo</label>
-                <textarea id="description"
+                <label for="description">Descripción del trabajo:</label>
+                <textarea id="description" class="work-textarea"
                     placeholder="Ej. Diagnóstico y reemplazo de componentes dañados con prueba de carga"
-                    style="width: 100%; padding: 0.8rem; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; resize: vertical; min-height: 90px;"
                     required></textarea>
 
-                <label for="tag">Etiqueta o categoría</label>
+                <label for="tag">Etiqueta o categoría:</label>
                 <!-- Campo de etiqueta o categoría -->
                 <input type="text" id="tag" placeholder="Ej. Reparación / Electrónica" required>
 
-                <label for="imageFile">Imagen del trabajo</label>
+                <label for="imageFile">Imagen del trabajo:</label>
                 <input type="file" id="imageFile" accept="image/*" required>
 
-                <div class="form-buttons" style="margin-top: 1rem; display: flex; gap: 10px;">
+                <div class="form-buttons">
                     <button type="submit" id="submitBtn">Guardar Trabajo</button>
-                    <button type="button" id="cancelBtn" class="btn-cancel" onclick="resetForm()"
-                        style="display: none; background: #7f8c8d; color: white; border: none; padding: 0.7rem 1.2rem; border-radius: 4px; cursor: pointer;">Cancelar</button>
+                    <button type="button" id="cancelBtn" class="btn-cancel btn-cancel-work"
+                        onclick="resetForm()">Cancelar</button>
                 </div>
             </form>
         </div>
@@ -58,19 +57,21 @@
         <!-- Tabla de trabajos actuales -->
         <div class="card">
             <h2>Trabajos Registrados</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th style="width: 15%;">Imagen</th>
-                        <th style="width: 45%;">Título / Descripción</th>
-                        <th style="width: 20%;">Categoría</th>
-                        <th style="width: 20%;">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody id="workTableBody">
-                    <!-- Se llenará con JavaScript -->
-                </tbody>
-            </table>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="col-work-img">Imagen</th>
+                            <th class="col-work-title">Título / Descripción</th>
+                            <th class="col-work-tag">Categoría</th>
+                            <th class="col-work-actions">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="workTableBody">
+                        <!-- Se llenará con JavaScript -->
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 
@@ -100,6 +101,16 @@
         const descriptionInput = document.getElementById('description');
         const tagInput = document.getElementById('tag');
         const imageInput = document.getElementById('imageFile');
+        const defaultSubmitBg = submitBtn.style.background || '';
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
 
         // Mostrar u ocultar el botón Cancelar si hay texto escrito, imagen seleccionada o edición activa
         function toggleCancelButton() {
@@ -125,32 +136,36 @@
                 const works = await response.json();
 
                 workTableBody.innerHTML = '';
-                if (works.length === 0) {
-                    workTableBody.innerHTML = '<tr><td colspan="4" style="text-align: center;">No hay trabajos registrados.</td></tr>';
+                if (!Array.isArray(works) || works.length === 0) {
+                    workTableBody.innerHTML = '<tr><td colspan="4" class="empty-table-cell">No hay trabajos registrados.</td></tr>';
                     return;
                 }
 
                 works.forEach(work => {
                     const imageName = work.image ? work.image : 'default.jpg';
-                    const shortDesc = work.description.length > 50 ? work.description.substring(0, 50) + '...' : work.description;
+                    const fullDesc = String(work.description ?? '');
+                    const shortDesc = fullDesc.length > 50 ? fullDesc.substring(0, 50) + '...' : fullDesc;
 
                     const row = document.createElement('tr');
                     row.innerHTML = `
                         <td>
-                            <img src="images/uploads/${imageName}" alt="${work.title}" class="table-img" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;" onerror="this.src='https://via.placeholder.com/50?text=Sin+Img'">
+                            <img src="images/uploads/${encodeURIComponent(imageName)}" alt="${escapeHtml(work.title)}" class="table-img work-thumb" onerror="this.src='https://via.placeholder.com/50?text=Sin+Img'">
                         </td>
                         <td>
-                            <strong>${work.title}</strong><br>
-                            <small style="color: #666; font-weight: normal;">${shortDesc}</small>
+                            <strong>${escapeHtml(work.title)}</strong><br>
+                            <small class="work-desc-preview">${escapeHtml(shortDesc)}</small>
                         </td>
-                        <td><span style="background: #e8f4fd; color: #2980b9; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.85rem; font-weight: 600;">${work.tag}</span></td>
+                        <td><span class="work-tag-badge">${escapeHtml(work.tag)}</span></td>
                         <td>
-                            <div class="action-buttons" style="display: flex; gap: 5px;">
-                                <button class="btn-edit" onclick="prepareEdit(${work.id}, '${work.title.replace(/'/g, "\\'")}', \`${work.description.replace(/`/g, '\\`')}\`, '${work.tag}')" style="background: #3498db; color: white; border: none; padding: 0.4rem 0.6rem; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">Editar</button>
-                                <button class="btn-delete" onclick="deleteWork(${work.id})" style="background: #e74c3c; color: white; border: none; padding: 0.4rem 0.6rem; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">Eliminar</button>
+                            <div class="action-buttons work-action-buttons">
+                                <button type="button" class="btn-edit btn-work-edit">Editar</button>
+                                <button type="button" class="btn-delete btn-work-delete">Eliminar</button>
                             </div>
                         </td>
                     `;
+
+                    row.querySelector('.btn-edit').addEventListener('click', () => prepareEdit(work));
+                    row.querySelector('.btn-delete').addEventListener('click', () => deleteWork(work.id));
                     workTableBody.appendChild(row);
                 });
             } catch (error) {
@@ -173,18 +188,12 @@
             }
 
             try {
-                let response;
-                if (id) {
-                    response = await fetch(`${API_URL}/${id}`, {
-                        method: 'PUT',
-                        body: formData
-                    });
-                } else {
-                    response = await fetch(API_URL, {
-                        method: 'POST',
-                        body: formData
-                    });
-                }
+                const url = id ? `${API_URL}/${id}` : API_URL;
+                const method = id ? 'PUT' : 'POST';
+                const response = await fetch(url, {
+                    method,
+                    body: formData
+                });
 
                 if (response.ok) {
                     alert(id ? '¡Trabajo actualizado con éxito!' : '¡Trabajo agregado con éxito!');
@@ -199,15 +208,16 @@
         });
 
         // 3. Preparar el formulario para Editar
-        function prepareEdit(id, title, description, tag) {
-            workIdInput.value = id;
-            titleInput.value = title;
-            descriptionInput.value = description;
-            tagInput.value = tag;
+        function prepareEdit(work) {
+            workIdInput.value = work.id;
+            titleInput.value = work.title || '';
+            descriptionInput.value = work.description || '';
+            tagInput.value = work.tag || '';
             imageInput.required = false;
 
-            formTitle.textContent = 'Editar Trabajo ID: ' + id;
+            formTitle.textContent = 'Editar trabajo';
             submitBtn.textContent = 'Actualizar Trabajo';
+            submitBtn.style.background = '#f39c12';
             submitBtn.style.display = 'inline-block';
             toggleCancelButton();
 
@@ -221,6 +231,7 @@
             imageInput.required = true;
             formTitle.textContent = 'Agregar Nuevo Trabajo';
             submitBtn.textContent = 'Guardar Trabajo';
+            submitBtn.style.background = defaultSubmitBg;
             toggleCancelButton();
         }
 
@@ -234,6 +245,9 @@
 
                     if (response.ok) {
                         alert('Trabajo e imagen eliminados con éxito');
+                        if (String(workIdInput.value) === String(id)) {
+                            resetForm();
+                        }
                         loadWorks();
                     } else {
                         alert('No se pudo eliminar el trabajo');
@@ -244,6 +258,7 @@
             }
         }
 
+        toggleCancelButton();
         loadWorks();
     </script>
 </body>

@@ -6,59 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Control de Órdenes y Reparaciones - Taller Leuges</title>
     <link rel="stylesheet" href="style.css">
-    <style>
-        .card {
-            box-sizing: border-box;
-            overflow-x: auto;
-        }
-
-        .card table {
-            width: 100%;
-            border-collapse: collapse;
-            box-sizing: border-box;
-        }
-
-        .card table tr,
-        .card table td,
-        .card table th {
-            border-bottom: 1px solid #e0e0e0;
-            vertical-align: middle;
-        }
-
-        td.action-cell {
-            display: table-cell;
-        }
-
-        .action-buttons {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: nowrap;
-        }
-
-        .action-buttons button {
-            white-space: nowrap;
-        }
-
-        .form-actions {
-            display: flex;
-            gap: 10px;
-            margin-top: 1rem;
-        }
-
-        .btn-cancel {
-            background: #7f8c8d;
-            color: #fff;
-            border: none;
-            padding: 0.7rem 1.2rem;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-
-        .btn-cancel:hover {
-            background: #6c7a7d;
-        }
-    </style>
 </head>
 
 <body>
@@ -75,28 +22,28 @@
     <div class="container">
         <!-- Formulario para Registrar Nuevo Trabajo Entrante -->
         <div class="card">
-            <h2 id="formTitle">Registrar Nueva Órden</h2>
+            <h2 id="formTitle">Registrar Nueva Orden</h2>
             <form id="orderForm">
                 <input type="hidden" id="orderId">
 
-                <label for="client_name">Nombre del cliente</label>
+                <label for="client_name">Nombre del cliente:</label>
                 <input type="text" id="client_name" placeholder="Ej. Juan Pérez" required>
 
-                <label for="phone">Teléfono de contacto</label>
-                <input type="tel" id="phone" placeholder="Ej. 55554433"
-                    oninput="this.value = this.value.replace(/[^0-9+\s-]/g, '')">
+                <label for="phone">Teléfono de contacto (8 dígitos):</label>
+                <input type="text" id="phone" inputmode="numeric" pattern="[0-9]{8}" maxlength="8"
+                    placeholder="Ej. 55554433">
 
-                <label for="device">Aparato</label>
+                <label for="device">Aparato:</label>
                 <input type="text" id="device" placeholder="Ej. Bocina Sony, TV LG" required>
 
-                <label for="received_date">Fecha de ingreso</label>
+                <label for="received_date">Fecha de ingreso:</label>
                 <input type="date" id="received_date" required>
 
-                <label for="description">Descripción de la falla</label>
+                <label for="description">Descripción de la falla:</label>
                 <textarea id="description" placeholder="Ej. No enciende o no emite sonido al conectar"
                     required></textarea>
 
-                <label for="status">Estado inicial</label>
+                <label for="status">Estado inicial:</label>
                 <select id="status">
                     <option value="Pendiente">Pendiente</option>
                     <option value="En Proceso">En Proceso</option>
@@ -105,11 +52,11 @@
                     <option value="Cancelado">Cancelado</option>
                 </select>
 
-                <label for="estimated_cost">Costo estimado</label>
+                <label for="estimated_cost">Costo estimado:</label>
                 <input type="text" id="estimated_cost" placeholder="Ej. 150.00"
                     oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
 
-                <label for="notes">Notas internas (opcional)</label>
+                <label for="notes">Notas internas (opcional):</label>
                 <textarea id="notes" placeholder="Ej. Revisar fuente de poder y repuestos necesarios"></textarea>
 
                 <div class="form-actions">
@@ -128,12 +75,12 @@
             <div style="margin-top: 1.5rem;">
                 <span class="filter-label">Filtrar por estado:</span>
                 <div class="filter-tabs" id="filterTabs">
-                    <button class="filter-btn active" data-filter="Todos">Todas</button>
-                    <button class="filter-btn" data-filter="Pendiente">Pendientes</button>
-                    <button class="filter-btn" data-filter="En Proceso">En Proceso</button>
-                    <button class="filter-btn" data-filter="Terminado">Terminadas</button>
-                    <button class="filter-btn" data-filter="Entregado">Entregadas</button>
-                    <button class="filter-btn" data-filter="Cancelado">Canceladas</button>
+                    <button type="button" class="filter-btn active" data-filter="Todos">Todas</button>
+                    <button type="button" class="filter-btn" data-filter="Pendiente">Pendientes</button>
+                    <button type="button" class="filter-btn" data-filter="En Proceso">En Proceso</button>
+                    <button type="button" class="filter-btn" data-filter="Terminado">Terminadas</button>
+                    <button type="button" class="filter-btn" data-filter="Entregado">Entregadas</button>
+                    <button type="button" class="filter-btn" data-filter="Cancelado">Canceladas</button>
                 </div>
             </div>
 
@@ -196,11 +143,29 @@
         const notesInput = document.getElementById('notes');
         const submitBtn = document.getElementById('submitBtn');
         const cancelBtn = document.getElementById('cancelBtn');
+        const defaultSubmitBg = submitBtn.style.background || '';
 
         let allOrders = [];
         let currentFilter = 'Todos';
 
         receivedDateInput.valueAsDate = new Date();
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function normalizePhoneDigits(rawPhone) {
+            const digits = String(rawPhone ?? '').replace(/\D/g, '');
+            if (digits.startsWith('502') && digits.length === 11) {
+                return digits.slice(3);
+            }
+            return digits.slice(-8);
+        }
 
         function toggleCancelButton() {
             const hasText =
@@ -216,7 +181,11 @@
         }
 
         clientNameInput.addEventListener('input', toggleCancelButton);
-        phoneInput.addEventListener('input', toggleCancelButton);
+        phoneInput.addEventListener('input', () => {
+            phoneInput.value = phoneInput.value.replace(/\D/g, '').slice(0, 8);
+            phoneInput.setCustomValidity('');
+            toggleCancelButton();
+        });
         deviceInput.addEventListener('input', toggleCancelButton);
         descriptionInput.addEventListener('input', toggleCancelButton);
         estimatedCostInput.addEventListener('input', toggleCancelButton);
@@ -225,10 +194,12 @@
         async function loadOrders() {
             try {
                 const res = await fetch(API_URL);
-                allOrders = await res.json();
+                const data = await res.json();
+                allOrders = Array.isArray(data) ? data : [];
                 renderOrders();
             } catch (err) {
                 console.error(err);
+                orderTableBody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 2rem; color: #e74c3c;">Hubo un error al cargar las órdenes.</td></tr>';
             }
         }
 
@@ -254,21 +225,27 @@
 
             filtered.forEach(ord => {
                 const row = document.createElement('tr');
+                const phoneDigits = normalizePhoneDigits(ord.phone);
+                const phoneHtml = phoneDigits
+                    ? `<a class="phone-link" href="https://wa.me/502${escapeHtml(phoneDigits)}" target="_blank" rel="noopener noreferrer">${escapeHtml(phoneDigits)}</a>`
+                    : '<span style="color:#666;">Sin teléfono</span>';
 
-                const notesHtml = ord.notes ? `<span class="notes-text">Nota: ${ord.notes}</span>` : '';
-                const costHtml = ord.estimated_cost ? `<span class="price-tag">Q ${parseFloat(ord.estimated_cost).toFixed(2)}</span>` : '<span style="color:#999;">No asignado</span>';
+                const notesHtml = ord.notes ? `<span class="notes-text">Nota: ${escapeHtml(ord.notes)}</span>` : '';
+                const costHtml = ord.estimated_cost
+                    ? `<span class="price-tag cost-nowrap">Q ${escapeHtml(parseFloat(ord.estimated_cost).toFixed(2))}</span>`
+                    : '<span class="cost-nowrap" style="color:#999;">No asignado</span>';
 
                 row.innerHTML = `
-                    <td style="white-space: nowrap;">${ord.received_date.split('T')[0]}</td>
-                    <td><strong>${ord.client_name}</strong><br><small style="color:#666;">${ord.phone || 'Sin teléfono'}</small></td>
+                    <td style="white-space: nowrap;">${escapeHtml(String(ord.received_date || '').split('T')[0])}</td>
+                    <td><strong>${escapeHtml(ord.client_name)}</strong><br>${phoneHtml}</td>
                     <td>
-                        <strong>${ord.device}</strong><br>
-                        <small style="color:#444;">${ord.description}</small>
+                        <strong>${escapeHtml(ord.device)}</strong><br>
+                        <small style="color:#444;">${escapeHtml(ord.description)}</small>
                         ${notesHtml}
                     </td>
-                    <td>${costHtml}</td>
+                    <td class="cost-nowrap">${costHtml}</td>
                     <td>
-                        <select onchange="quickUpdateStatus(${ord.id}, this.value)" style="padding: 0.4rem; font-weight: bold; background: #fff; width: 100%; min-width: 125px;">
+                        <select class="status-select" style="padding: 0.4rem; font-weight: bold; background: #fff; width: 100%; min-width: 125px;">
                             <option value="Pendiente" ${ord.status === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
                             <option value="En Proceso" ${ord.status === 'En Proceso' ? 'selected' : ''}>En Proceso</option>
                             <option value="Terminado" ${ord.status === 'Terminado' ? 'selected' : ''}>Terminado</option>
@@ -278,11 +255,18 @@
                     </td>
                     <td class="action-cell">
                         <div class="action-buttons">
-                            <button onclick='prepareEdit(${JSON.stringify(ord)})' style="background:#f39c12; color:white; border:none; padding:0.4rem 0.6rem; border-radius:4px; cursor:pointer; font-size:0.85rem;">Editar</button>
-                            <button onclick='deleteOrder(${ord.id})' style="background:#e74c3c; color:white; border:none; padding:0.4rem 0.6rem; border-radius:4px; cursor:pointer; font-size:0.85rem;">Eliminar</button>
+                            <button type="button" class="btn-edit-order" style="background:#f39c12; color:white; border:none; padding:0.4rem 0.6rem; border-radius:4px; cursor:pointer; font-size:0.85rem;">Editar</button>
+                            <button type="button" class="btn-delete-order" style="background:#e74c3c; color:white; border:none; padding:0.4rem 0.6rem; border-radius:4px; cursor:pointer; font-size:0.85rem;">Eliminar</button>
                         </div>
                     </td>
                 `;
+
+                row.querySelector('.status-select').addEventListener('change', (e) => {
+                    quickUpdateStatus(ord.id, e.target.value);
+                });
+                row.querySelector('.btn-edit-order').addEventListener('click', () => prepareEdit(ord));
+                row.querySelector('.btn-delete-order').addEventListener('click', () => deleteOrder(ord.id));
+
                 orderTableBody.appendChild(row);
             });
         }
@@ -294,11 +278,11 @@
 
                 const data = {
                     client_name: orderToUpdate.client_name,
-                    phone: orderToUpdate.phone,
+                    phone: normalizePhoneDigits(orderToUpdate.phone),
                     device: orderToUpdate.device,
                     description: orderToUpdate.description,
                     status: newStatus,
-                    received_date: orderToUpdate.received_date.split('T')[0],
+                    received_date: String(orderToUpdate.received_date || '').split('T')[0],
                     estimated_cost: orderToUpdate.estimated_cost,
                     notes: orderToUpdate.notes
                 };
@@ -313,11 +297,12 @@
                     orderToUpdate.status = newStatus;
                     renderOrders();
                 } else {
-                    alert('No se pudo actualizar el estado');
+                    alert('Hubo un error al actualizar el estado de la orden.');
                     loadOrders();
                 }
             } catch (error) {
                 console.error(error);
+                alert('Hubo un error al actualizar el estado de la orden.');
             }
         }
 
@@ -336,47 +321,62 @@
 
         orderForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const id = orderIdInput.value;
+
+            const phoneDigits = normalizePhoneDigits(phoneInput.value);
+            if (phoneInput.value.trim() && phoneDigits.length !== 8) {
+                phoneInput.setCustomValidity('Ingresa exactamente 8 dígitos');
+                phoneInput.reportValidity();
+                phoneInput.focus();
+                return;
+            }
+
+            const id = orderIdInput.value.trim();
             const data = {
-                client_name: clientNameInput.value,
-                phone: phoneInput.value,
-                device: deviceInput.value,
-                description: descriptionInput.value,
+                client_name: clientNameInput.value.trim(),
+                phone: phoneDigits,
+                device: deviceInput.value.trim(),
+                description: descriptionInput.value.trim(),
                 status: statusInput.value,
                 received_date: receivedDateInput.value,
-                estimated_cost: estimatedCostInput.value,
-                notes: notesInput.value
+                estimated_cost: estimatedCostInput.value.trim(),
+                notes: notesInput.value.trim()
             };
 
             const method = id ? 'PUT' : 'POST';
             const url = id ? `${API_URL}/${id}` : API_URL;
 
-            const res = await fetch(url, {
-                method: method,
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data)
-            });
+            try {
+                const res = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
 
-            if (res.ok) {
-                resetForm();
-                loadOrders();
-            } else {
-                alert('Error al guardar la orden');
+                if (res.ok) {
+                    alert(id ? '¡Orden actualizada correctamente!' : '¡Orden guardada correctamente!');
+                    resetForm();
+                    loadOrders();
+                } else {
+                    alert(id ? 'Hubo un error al actualizar la orden.' : 'Hubo un error al guardar la orden.');
+                }
+            } catch (err) {
+                console.error(err);
+                alert(id ? 'Hubo un error al actualizar la orden.' : 'Hubo un error al guardar la orden.');
             }
         });
 
         function prepareEdit(ord) {
             orderIdInput.value = ord.id;
-            clientNameInput.value = ord.client_name;
-            phoneInput.value = ord.phone || '';
-            deviceInput.value = ord.device;
-            descriptionInput.value = ord.description;
-            statusInput.value = ord.status;
-            receivedDateInput.value = ord.received_date.split('T')[0];
-            estimatedCostInput.value = ord.estimated_cost || '';
+            clientNameInput.value = ord.client_name || '';
+            phoneInput.value = normalizePhoneDigits(ord.phone);
+            deviceInput.value = ord.device || '';
+            descriptionInput.value = ord.description || '';
+            statusInput.value = ord.status || 'Pendiente';
+            receivedDateInput.value = String(ord.received_date || '').split('T')[0];
+            estimatedCostInput.value = ord.estimated_cost ?? '';
             notesInput.value = ord.notes || '';
 
-            document.getElementById('formTitle').textContent = 'Editar Orden #' + ord.id;
+            document.getElementById('formTitle').textContent = 'Editar Orden';
             submitBtn.textContent = 'Actualizar Orden';
             submitBtn.style.background = '#f39c12';
             toggleCancelButton();
@@ -386,17 +386,31 @@
         function resetForm() {
             orderForm.reset();
             orderIdInput.value = '';
+            phoneInput.setCustomValidity('');
             receivedDateInput.valueAsDate = new Date();
-            document.getElementById('formTitle').textContent = 'Registrar Nueva Reparación / Aparato';
+            document.getElementById('formTitle').textContent = 'Registrar Nueva Órden';
             submitBtn.textContent = 'Guardar Orden';
-            submitBtn.style.background = '';
+            submitBtn.style.background = defaultSubmitBg;
             toggleCancelButton();
         }
 
         async function deleteOrder(id) {
             if (confirm('¿Estás seguro de eliminar esta orden de trabajo?')) {
-                const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
-                if (res.ok) loadOrders();
+                try {
+                    const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+                    if (res.ok) {
+                        alert('¡Orden eliminada correctamente!');
+                        if (String(orderIdInput.value) === String(id)) {
+                            resetForm();
+                        }
+                        loadOrders();
+                    } else {
+                        alert('Hubo un error al eliminar la orden.');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert('Hubo un error al eliminar la orden.');
+                }
             }
         }
 

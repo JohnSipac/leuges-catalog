@@ -957,3 +957,360 @@ header.compact-header {
 .product-code-badge {
     white-space: nowrap;
 }
+
+/* Contenedor con scroll horizontal para tablas en móvil */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Bordes uniformes y alineación en tablas de administración */
+.card table {
+    width: 100%;
+    border-collapse: collapse;
+    box-sizing: border-box;
+}
+
+.card table tr,
+.card table td,
+.card table th {
+    border-bottom: 1px solid #e0e0e0;
+    vertical-align: middle;
+}
+
+td.action-cell {
+    display: table-cell;
+}
+
+.action-buttons {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+}
+
+.action-buttons button {
+    white-space: nowrap;
+}
+
+/* Botón Cancelar y acciones de formulario */
+.form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 1rem;
+}
+
+.btn-cancel {
+    background: #7f8c8d;
+    color: #fff;
+    border: none;
+    padding: 0.7rem 1.2rem;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-cancel:hover {
+    background: #6c7a7d;
+}
+
+/* Órdenes: costo en una sola línea y enlace de WhatsApp */
+.cost-nowrap {
+    white-space: nowrap;
+}
+
+.phone-link {
+    color: #25d366;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.phone-link:hover {
+    text-decoration: underline;
+}
+
+/* Asegura que la fila y todas sus celdas compartan el mismo borde inferior completo */
+.card table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.card table tr {
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.card table td,
+.card table th {
+    border-bottom: 1px solid #e0e0e0;
+    vertical-align: middle;
+}
+
+td.action-cell {
+    display: table-cell;
+}
+
+.action-buttons {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+}
+
+.action-buttons button {
+    white-space: nowrap;
+}
+
+/* Formulario y botones de Gestión de Trabajos */
+.work-textarea {
+    width: 100%;
+    padding: 0.8rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1rem;
+    resize: vertical;
+    min-height: 90px;
+}
+
+.form-buttons {
+    margin-top: 1rem;
+    display: flex;
+    gap: 10px;
+}
+
+.btn-cancel-work {
+    display: none;
+    background: #7f8c8d;
+    color: #fff;
+    border: none;
+    padding: 0.7rem 1.2rem;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+/* Columnas y celdas de la tabla de Trabajos */
+.col-work-img {
+    width: 15%;
+}
+
+.col-work-title {
+    width: 45%;
+}
+
+.col-work-tag {
+    width: 20%;
+}
+
+.col-work-actions {
+    width: 20%;
+}
+
+.work-thumb {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.work-desc-preview {
+    color: #666;
+    font-weight: normal;
+}
+
+.work-tag-badge {
+    background: #e8f4fd;
+    color: #2980b9;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.work-action-buttons {
+    display: flex;
+    gap: 5px;
+}
+
+.btn-work-edit,
+.btn-work-delete {
+    color: #fff;
+    border: none;
+    padding: 0.4rem 0.6rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+.btn-work-edit {
+    background: #3498db;
+}
+
+.btn-work-delete {
+    background: #e74c3c;
+}
+
+.empty-table-cell {
+    text-align: center;
+}
+
+.input-group label {
+    font-size: 1rem;
+    color: #333;
+}
+
+.card-subtitle {
+    color: #666;
+    font-size: 0.95rem;
+}
+
+.card-subtitle-sm {
+    color: #666;
+    font-size: 0.92rem;
+}
+
+.logout-actions {
+    margin-top: 1.5rem;
+}
+
+.users-toolbar {
+    margin-bottom: 1rem;
+}
+
+.table-status-error {
+    text-align: center;
+    color: #c0392b;
+}
+
+.table-status-muted {
+    text-align: center;
+    color: #666;
+}
+
+.account-in-use-label {
+    color: #666;
+    font-size: 0.85rem;
+}
+
+.btn-cancel-inline {
+    display: inline-block;
+}
+
+.form-grid .input-group label,
+.card form .input-group label {
+    font-size: 1rem;
+    color: #333;
+    font-weight: 400;
+    margin-bottom: 0;
+}
+
+.input-group {
+    gap: 0.45rem;
+}
+
+.form-grid .input-group label,
+.card form .input-group label {
+    font-size: 1rem;
+    color: #333;
+    font-weight: 400;
+    margin-bottom: 0;
+}
+
+.form-buttons button,
+.form-buttons .btn-secondary-link,
+.security-row button,
+table .btn-delete,
+table .btn-edit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0.75rem 1.2rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-family: inherit;
+    line-height: 1.2;
+    border-radius: 4px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+table .btn-delete {
+    display: inline-block;
+    min-height: auto;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.85rem;
+    font-weight: bold;
+    line-height: 1.2;
+}
+
+.password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-wrapper input {
+    padding-right: 4.5rem;
+}
+
+.password-toggle-btn {
+    position: absolute;
+    right: 0.45rem;
+    background: transparent;
+    color: #555;
+    border: none;
+    padding: 0.35rem;
+    min-height: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    cursor: pointer;
+}
+
+.password-toggle-btn:hover {
+    opacity: 1;
+    color: #0066cc;
+}
+
+.eye-icon {
+    width: 20px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.field-error {
+    color: #c0392b;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-top: 0.35rem;
+    display: none;
+}
+
+.eye-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 3px;
+    display: block;
+}
+
+table .btn-edit,
+table .btn-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    min-height: 32px;
+    padding: 0 0.75rem;
+    font-size: 0.85rem;
+    font-weight: bold;
+    line-height: 1;
+}
+
